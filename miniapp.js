@@ -1,7 +1,7 @@
 "use strict";
 
 // On GitHub Pages, put the public HTTPS address of the Mini App server here.
-const API_ORIGIN = "";
+const API_ORIGIN = "https://556e1eec6504ff.app.lhr.life";
 
 const app = window.Telegram?.WebApp;
 const notice = document.getElementById("notice");
