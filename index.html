@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>CryptoFuture</title>
+  <link rel="stylesheet" href="./miniapp.css">
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="./miniapp.js"></script>
+</head>
+<body>
+  <main>
+    <h1>CryptoFuture</h1>
+    <p id="notice" role="status">Открой Mini App в Telegram, чтобы посмотреть прогнозы.</p>
+    <section id="overview" hidden aria-labelledby="heading">
+      <div class="section-title">
+        <h2 id="heading">Прогнозы</h2>
+        <button id="refresh" type="button">Обновить</button>
+      </div>
+      <p class="muted" id="analysis"></p>
+      <dl class="stats">
+        <div><dt>Всего</dt><dd id="total"></dd></div>
+        <div><dt>Проверено</dt><dd id="checked"></dd></div>
+        <div><dt>Верно</dt><dd id="correct"></dd></div>
+      </dl>
+      <ul id="forecasts"></ul>
+    </section>
+  </main>
+</body>
+</html>
