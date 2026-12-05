@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-cdnaNSsCK+t75w1dqiArnbrfv8groiw2hcDhP4N2eNw='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-P27kxRgu1SAWJM7KrMDcJCROmbchJ0D6YOTwJOm1UPQ='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://691b919eb09fe9.app.lhr.life">
   <title>CryptoFuture</title>
   <style>
@@ -385,8 +385,11 @@ async function api(path, query, signal) {
     cache: "no-store", credentials: "omit", redirect: "error", signal
   });
   if (response.status === 401 || response.status === 403) {
+    const body = response.status === 403 ? await response.json().catch(() => null) : null;
     viewGate(response.status === 403
-      ? "Доступ к прогнозам открыт только владельцу бота."
+      ? body?.error === "consent_required"
+        ? "Открой чат с ботом, введи /start и прими условия, затем открой Mini App заново."
+        : "Доступ к прогнозам открыт только приглашённым участникам."
       : "Закрой Mini App и открой его заново из Telegram.");
     return null;
   }
@@ -482,7 +485,8 @@ function monthly(entries, label) {
 function renderHistory() {
   const live = states.data.forecasts;
   const history = states.data.historical_forecasts;
-  const groups = states.filter === "all" ? [["Live",live],["Ретротест",history]]
+  const groups = states.data.can_view_history === false ? [["Live",live]]
+    : states.filter === "all" ? [["Live",live],["Ретротест",history]]
     : states.filter === "live" ? [["Live",live]] : [["Ретротест",history]];
   byId("history-summary").replaceChildren(...groups.map(([label,entries]) => summaryLine(label,entries)));
   const charts = groups.map(([label,entries]) => monthly(entries,label)).filter(Boolean);
@@ -648,6 +652,9 @@ async function refresh() {
     data.forecasts = data.forecasts.map(row => ({...row,cohort:"live"}));
     data.historical_forecasts ??= [];
     states.data = data;
+    byId("history-filter").hidden = data.can_view_history === false;
+    byId("access-title").textContent = data.can_view_history === false
+      ? "Доступ участника" : "Доступ владельца";
     byId("analysis").textContent = data.last_analysis
       ? `Последний анализ — ${data.last_analysis}` : "Первый анализ ещё не завершён.";
     const active = data.forecasts.filter(row => row.signed === null);
@@ -753,7 +760,7 @@ if (app?.initData) {
       <section id="profile" class="screen" hidden aria-labelledby="profile-title">
         <h1 id="profile-title" tabindex="-1">Профиль</h1>
         <article class="card">
-          <h2>Доступ владельца</h2>
+          <h2 id="access-title">Доступ владельца</h2>
           <p class="muted">Аккаунт подтверждён через Telegram.</p>
         </article>
         <article class="card">
@@ -761,8 +768,8 @@ if (app?.initData) {
           <p class="muted">Включить или выключить уведомления можно командой <code>/settings</code> в чате с ботом.</p>
         </article>
         <article class="card">
-          <h2>Как считаются прогнозы</h2>
-          <p>RRTP ищет встречное движение после сильного роста или падения. Анализ использует закрытые четырёхчасовые свечи Binance Spot. Цена отсчёта берётся через пять минут после закрытия свечи, результат фиксируется через 24 часа от момента отсчёта.</p>
+          <h2>О прогнозах</h2>
+          <p>Результат прогноза проверяется через 24 часа от указанного времени отсчёта.</p>
           <p class="muted">Здесь показывается движение цены. Сделки бот не выполняет.</p>
         </article>
       </section>
