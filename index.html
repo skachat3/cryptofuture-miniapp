@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-P27kxRgu1SAWJM7KrMDcJCROmbchJ0D6YOTwJOm1UPQ='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-aGrwmcNAr9GnH55F2NI+mWHrV6o7qXpKx5/oOsL2RqI='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -365,7 +365,7 @@ function node(tag, value = "", css = "") {
 function viewGate(message) {
   states.chartRequest?.abort();
   states.data = null;
-  ["active-list","history-list","signal-list","signal-detail","months","history-summary","live-stats"].forEach(
+  ["active-list","history-list","signal-list","signal-detail","months","history-summary","live-stats","manual-content"].forEach(
     id => byId(id).replaceChildren());
   if (candleSeries) candleSeries.setData([]);
   byId("workspace").hidden = true;
@@ -403,6 +403,22 @@ async function api(path, query, signal) {
 
 function sideClass(side) {
   return side === "LONG" ? "positive" : "negative";
+}
+
+function showManualPreview(value) {
+  const panel = byId("manual-preview");
+  const content = byId("manual-content");
+  panel.hidden = !value;
+  content.replaceChildren();
+  if (!value) return;
+  const pair = node("p", `${value.asset}/USDT · ${value.side}`, sideClass(value.side));
+  const chance = node("p", `Оценка Groq — ${value.probability}%`);
+  const reason = node("p", value.reason, "muted");
+  const reference = node("p", `Цена отсчёта — ${digits.format(value.entry)} USDT · ${value.reference_at}`, "muted");
+  const deadline = node("p", `Проверка — ${value.end_at}`, "muted");
+  const status = node("p", value.raw ? "Обычный рыночный порог выполнен."
+    : "Обычный режим пропустил бы этот сигнал.", "muted");
+  content.append(pair,chance,reason,reference,deadline,status);
 }
 
 function outcome(entry) {
@@ -652,6 +668,7 @@ async function refresh() {
     data.forecasts = data.forecasts.map(row => ({...row,cohort:"live"}));
     data.historical_forecasts ??= [];
     states.data = data;
+    showManualPreview(data.manual_preview);
     byId("history-filter").hidden = data.can_view_history === false;
     byId("access-title").textContent = data.can_view_history === false
       ? "Доступ участника" : "Доступ владельца";
@@ -728,6 +745,10 @@ if (app?.initData) {
         <h1 id="home-title" tabindex="-1">Обзор рынка</h1>
         <p id="analysis" class="muted"></p>
         <div class="metrics" id="live-stats"></div>
+        <article class="card" id="manual-preview" hidden aria-labelledby="manual-title">
+          <h2 id="manual-title">Тестовый прогноз</h2>
+          <div id="manual-content"></div>
+        </article>
         <article class="card spotlight">
           <h2 id="active-title">Активные прогнозы</h2>
           <div id="active-list"></div>
