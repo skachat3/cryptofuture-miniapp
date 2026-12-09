@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-jLOYuy+W8m9V61EzELFifEVs5CDvHSUjgka1q5GUmnk='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-YZ3hLLxVN063dLsAdoi/QDXFhzc4cj4vhCQ2oZl24fA='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -427,12 +427,13 @@ function showManualPreview(value) {
   if (!value) return;
   const pair = node("p", `${value.asset}/USDT · ${value.side}`, sideClass(value.side));
   const chance = node("p", `Оценка Groq — ${value.probability}%`);
-  const reason = node("p", value.reason, "muted");
   const reference = node("p", `Цена отсчёта — ${digits.format(value.entry)} USDT · ${value.reference_at}`, "muted");
   const deadline = node("p", `Проверка — ${value.end_at}`, "muted");
   const status = node("p", value.raw ? "Обычный рыночный порог выполнен."
     : "Обычный режим пропустил бы этот сигнал.", "muted");
-  content.append(pair,chance,reason,reference);
+  content.append(pair,chance);
+  if (value.reason) content.append(node("p",value.reason,"muted"));
+  content.append(reference);
   if (value.tp != null && value.sl != null) {
     content.append(node("p",`TP ${digits.format(value.tp)} · SL ${digits.format(value.sl)} USDT`, "muted"));
   }
