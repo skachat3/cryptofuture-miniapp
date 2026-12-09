@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-3nd1TN9ynEbhRZREVRy6P+gVtEiT3xe3k7EOKFq1drk='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-jLOYuy+W8m9V61EzELFifEVs5CDvHSUjgka1q5GUmnk='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -12,7 +12,7 @@
   color-scheme: dark;
   --bg: #23272a; --card: #2a3035; --line: #414b53; --text: #f9fafb;
   --muted: #cbd5e1; --positive: #4ade80; --negative: #fca5a5;
-  --accent: #82b6ff; --selected: #314760; --up: #4ade80; --down: #ef4444;
+  --accent: #82b6ff; --selected: #314760; --up: #4ade80; --down: #ef4444; --entry-level: #bc91ff;
   font: 16px/1.5 Inter, system-ui, -apple-system, sans-serif;
   color: var(--text); background: var(--bg);
 }
@@ -20,7 +20,7 @@
   color-scheme: light;
   --bg: #f1f5f9; --card: #fff; --line: #c5d3e2; --text: #162538; --muted: #43566b;
   --positive: #166534; --negative: #a51422; --accent: #174992; --selected: #dceaff;
-  --up: #168042; --down: #cc3847;
+  --up: #168042; --down: #cc3847; --entry-level: #6b35c0;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -82,7 +82,7 @@ button:disabled { opacity: .58; }
 .level-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; margin-top: .65rem; }
 .chart-level { display: grid; gap: .2rem; padding: .5rem; border: 1px solid var(--line); border-radius: .65rem; font-size: .8rem; }
 .chart-level strong { color: var(--level-color); }
-.level-entry { --level-color: var(--accent); }
+.level-entry { --level-color: var(--entry-level); }
 .level-tp { --level-color: var(--up); }
 .level-sl { --level-color: var(--down); }
 .level-note { margin: .5rem 0 0; font-size: .8rem; }
@@ -633,7 +633,7 @@ function setLevels(candles, selection, step) {
   if (selection) {
     const planned = selection.tp != null && selection.sl != null;
     for (const [ts, price, label, position, colorName] of [
-      [selection.reference_ts,selection.entry,"Entry","belowBar","--accent"],
+      [selection.reference_ts,selection.entry,"Entry","belowBar","--entry-level"],
       [null,selection.tp,"TP",null,"--up"],
       [null,selection.sl,"SL",null,"--down"],
       [selection.end_ts,planned ? null : selection.exit,"Итог","aboveBar","--muted"]
@@ -641,8 +641,8 @@ function setLevels(candles, selection, step) {
       if (price == null) continue;
       levels.push(price);
       const color = styleColor(colorName);
-      priceLines.push(candleSeries.createPriceLine({price,color,lineWidth:1,
-        lineStyle:window.LightweightCharts.LineStyle.Dashed,title:label,axisLabelVisible:true}));
+      priceLines.push(candleSeries.createPriceLine({price,color,lineWidth:label === "Итог" ? 1 : 2,
+        lineStyle:window.LightweightCharts.LineStyle.Solid,title:label,axisLabelVisible:true}));
       const time = Math.floor(ts/step)*step;
       if (set.has(time)) points.push({time,position,color,shape:"circle",text:label});
     }
@@ -739,9 +739,12 @@ async function loadChart(selection) {
   status.textContent = "Загружаем свечи…";
   const step = {"1h":3600,"4h":14400,"1d":86400}[states.interval];
   const query = {asset:selection?.asset ?? states.asset,interval:states.interval};
-  if (selection?.end_ts) {
-    query.end = Math.min(Math.floor(Date.now()/1000),selection.end_ts+step*4);
+  if (selection?.exit != null && selection.end_ts) {
+    const historicalEnd = selection.end_ts+step*4;
+    if (historicalEnd < Math.floor(Date.now()/1000)-60) query.end = historicalEnd;
   }
+  const precision = query.asset === "LUNC" ? 8 : 4;
+  candleSeries.applyOptions({priceFormat:{type:"price",precision,minMove:10**-precision}});
   try {
     const data = await api("/api/chart", query, controller.signal);
     if (!data || controller.signal.aborted) return;
@@ -749,8 +752,6 @@ async function loadChart(selection) {
       status.textContent = "За этот период свечей нет.";
       return;
     }
-    const precision = query.asset === "LUNC" ? 8 : 4;
-    candleSeries.applyOptions({priceFormat:{type:"price",precision,minMove:10**-precision}});
     candleSeries.setData(data.candles);
     setLevels(data.candles,selection,step);
     const end = data.candles.length-1;
