@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-YZ3hLLxVN063dLsAdoi/QDXFhzc4cj4vhCQ2oZl24fA='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-I91/SBLaxQu6rTpAr7y3Jz12jm3d8JQxIF8vQhR8fGM='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -91,6 +91,8 @@ a { color: var(--accent); }
 .forecast { padding: .7rem .8rem; width: 100%; text-align: left; }
 .forecast-head { align-items: baseline; }
 .forecast p + p { margin-top: .15rem; }
+.model-name { font-size: .94rem; font-weight: 600; overflow-wrap: anywhere; }
+.chart-heading > div { min-width: 0; overflow-wrap: anywhere; }
 .forecast-tag { font-weight: 700; font-size: .9rem; }
 .positive { color: var(--positive); }
 .negative { color: var(--negative); }
@@ -419,6 +421,14 @@ function sideClass(side) {
   return side === "LONG" ? "positive" : "negative";
 }
 
+function modelName(entry) {
+  return entry.model || "RRTP 0.1";
+}
+
+function modelLabel(entry) {
+  return node("p", "Модель — " + modelName(entry), "model-name");
+}
+
 function showManualPreview(value) {
   const panel = byId("manual-preview");
   const content = byId("manual-content");
@@ -431,7 +441,8 @@ function showManualPreview(value) {
   const deadline = node("p", `Проверка — ${value.end_at}`, "muted");
   const status = node("p", value.raw ? "Обычный рыночный порог выполнен."
     : "Обычный режим пропустил бы этот сигнал.", "muted");
-  content.append(pair,chance);
+  content.append(pair, modelLabel(value), chance);
+  content.append(node("p", value.evaluator || "openai/gpt-oss-120b", "muted"));
   if (value.reason) content.append(node("p",value.reason,"muted"));
   content.append(reference);
   if (value.tp != null && value.sl != null) {
@@ -455,6 +466,7 @@ function item(entry) {
   );
   button.append(
     heading,
+    modelLabel(entry),
     node("p", `${entry.cohort === "history" ? "Ретротест" : "Live"} · №${entry.number} · ${outcome(entry)}`),
     node("p", entry.reference_at, "forecast-time")
   );
@@ -520,9 +532,20 @@ function monthly(entries, label) {
 function renderHistory() {
   const live = states.data.forecasts;
   const history = states.data.historical_forecasts;
-  const groups = states.data.can_view_history === false ? [["Live",live]]
+  const cohorts = states.data.can_view_history === false ? [["Live",live]]
     : states.filter === "all" ? [["Live",live],["Ретротест",history]]
     : states.filter === "live" ? [["Live",live]] : [["Ретротест",history]];
+  const groups = [];
+  for (const [label, entries] of cohorts) {
+    const models = new Map();
+    for (const entry of entries) {
+      const model = modelName(entry);
+      if (!models.has(model)) models.set(model, []);
+      models.get(model).push(entry);
+    }
+    if (!models.size) groups.push([label, []]);
+    for (const [model, rows] of models) groups.push([label + " · " + model, rows]);
+  }
   byId("history-summary").replaceChildren(...groups.map(([label,entries]) => summaryLine(label,entries)));
   const charts = groups.map(([label,entries]) => monthly(entries,label)).filter(Boolean);
   byId("month-caption").textContent = charts.length
@@ -537,6 +560,7 @@ function renderHistory() {
 function detail(entry) {
   const box = node("article","","card");
   box.append(node("h2",`Прогноз №${entry.number} · ${entry.asset}/USDT · ${entry.side}`));
+  box.append(modelLabel(entry));
   const result = entry.signed === null ? "В процессе"
     : `${entry.signed > 0 ? "Верный" : entry.signed < 0 ? "Ошибочный" : "Без движения"} · ${outcome(entry)}`;
   box.append(node("p",`${entry.cohort === "history" ? "Ретротест" : "Live"} · ${result}`));
@@ -569,6 +593,9 @@ function showChart() {
   byId("asset").value = selection?.asset ?? states.asset;
   byId("asset").disabled = !!selection && states.tab === "signals";
   byId("chart-title").textContent = selection ? `${selection.asset}/USDT · ${selection.side}` : "График рынка";
+  byId("chart-subtitle").textContent = selection
+    ? modelName(selection) + (selection.probability != null ? " · Тест" : "")
+    : "Закрытые свечи Binance Spot";
   loadChart(selection);
 }
 
@@ -780,6 +807,7 @@ async function refresh() {
     data.historical_forecasts ??= [];
     states.data = data;
     showManualPreview(data.manual_preview);
+    byId("active-model").textContent = "Модель — " + (data.active_model || "RRTP 0.1");
     byId("history-filter").hidden = data.can_view_history === false;
     byId("access-title").textContent = data.can_view_history === false
       ? "Доступ участника" : "Доступ владельца";
@@ -855,6 +883,7 @@ if (app?.initData) {
     <div id="workspace" hidden>
       <section id="home" class="screen" aria-labelledby="home-title">
         <h1 id="home-title" tabindex="-1">Обзор рынка</h1>
+        <p id="active-model" class="model-name"></p>
         <p id="analysis" class="muted"></p>
         <div class="metrics" id="live-stats"></div>
         <article class="card" id="manual-preview" hidden aria-labelledby="manual-title">
@@ -913,6 +942,7 @@ if (app?.initData) {
             <option value="ATOM">ATOM/USDT</option>
             <option value="APE">APE/USDT</option>
             <option value="LUNC">LUNC/USDT</option>
+            <option value="RAD">RAD/USDT</option>
           </select>
         </div>
         <div id="intervals" class="segmented chart-intervals" aria-label="Период свечей">
