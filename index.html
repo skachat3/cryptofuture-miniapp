@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-UpOl/YzJYY5Qa/bZPG01dn/8fB81DI3tiMxOAQcK8ko='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-1OTZDXs3AhJorr2BJVmfuTm0hQEaQ+aAOoPQbxjEKW0='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -164,6 +164,12 @@ code {font:inherit;font-weight:600;color:var(--accent)}
 .fill {display:block;border-radius:inherit;height:100%;background:var(--accent-fill)}
 .stats-area .track,.stat-line .track {margin-top:14px}
 #live-stats .caption {margin-top:10px}
+.rating-note {display:block;margin-top:4px;color:var(--accent);font-size:13px;font-weight:550}
+.hero .rating-note {color:#f4f0ff;text-shadow:0 1px 5px #271862}
+.forecast .rating-note {margin:0;font-size:12px}
+.rating-stats {border-top:1px solid var(--line);margin-top:14px;padding-top:5px}
+.rating-row {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;margin-top:7px;font-size:13px}
+.rating-row span:last-child {font-variant-numeric:tabular-nums;white-space:nowrap}
 #chart-price small {color:var(--muted);font-size:14px;letter-spacing:0;font-weight:500}
 #chart-price {white-space:nowrap}
 .detail-alpha summary::after {content:"+";font-size:18px}
@@ -637,6 +643,12 @@ function modelName(entry) {
   return entry.model || "RRTP 0.1";
 }
 
+const highLabel = "Повышенная оценка";
+
+function showRating(container,entry) {
+  if (entry.high_rating===true) container.append(node("span",highLabel,"rating-note"));
+}
+
 function modelLabel(entry) {
   return node("p", "Модель — " + modelName(entry), "model-name");
 }
@@ -741,6 +753,7 @@ function showActive(active) {
   hero.append(icon("orbit","planet"),label,title,
     node("span",entry ? modelName(entry) : states.data.active_model,"model-name"));
   if (entry) {
+    showRating(hero,entry);
     hero.type = "button";
     const bar = track(0);
     const time = node("span","","hero-time");
@@ -776,6 +789,18 @@ function showStats(data) {
   metrics.append(metric("Точность",accuracy(wins,closed.length)),metric("Верных",wins),metric("Проверено",closed.length));
   byId("live-stats").replaceChildren(metrics,closed.length ? track(wins/closed.length)
     : node("p","Статистика появится после первой проверки.","caption"));
+  if (!rows.some(f=>typeof f.high_rating==="boolean")) return;
+  const breakdown = node("div","","rating-stats");
+  for (const high of [true,false]) {
+    const group = closed.filter(f=>f.high_rating===high);
+    const count = group.filter(f=>f.signed>0).length;
+    const line = node("div","","rating-row");
+    const result = group.length ? `${count} из ${group.length} · ${accuracy(count,group.length)}` : "Нет итогов";
+    line.append(node("span",high ? highLabel : "Обычная оценка"),node("span",result));
+    breakdown.append(line);
+  }
+  breakdown.append(node("p","Экспериментальная отметка. Проценты отражают итоги завершённых прогнозов.","caption"));
+  byId("live-stats").append(breakdown);
 }
 
 function showAlpha(data) {
@@ -830,6 +855,7 @@ function item(entry) {
   const cohort = entry.cohort==="history" ? "Ретротест · " : "";
   main.append(title,node("span",cohort+modelName(entry),"model-name"),
     node("span",`№${entry.number} · ${entry.reference_at}`,"stamp"));
+  showRating(main,entry);
   if (entry.alpha) main.append(node("span","Альфа · "+alphaLabel(entry.alpha),"caption"));
   button.append(coin(entry.asset),main,icon("next"));
   button.addEventListener("click",()=>openSignal(entry));
@@ -947,7 +973,9 @@ function detail(entry) {
   const value = entry.signed;
   const verdict = value>0 ? "Верный прогноз" : value<0 ? "Ошибочный прогноз" : "Без движения";
   const result = value==null ? "Прогноз в процессе" : verdict+" · "+outcome(entry);
-  box.append(heading,node("p",modelName(entry),"model-name"),node("p",result,"result "+resultClass(value)));
+  box.append(heading,node("p",modelName(entry),"model-name"));
+  showRating(box,entry);
+  box.append(node("p",result,"result "+resultClass(value)));
   const grid = node("dl","","detail-grid");
   for (const [label,price,time] of [["Цена отсчёта",entry.entry,entry.reference_at],
                                      ["Через 24 часа",entry.exit,entry.end_at]]) {
