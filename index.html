@@ -4,125 +4,318 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-8yyWl4zDvJwo5/cR+DlWAmqsC4gyKm9jblbjCfvi98o='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-dgBE/NV28pD+BQZgnrET+IGIr22pXq4DRspileG5KXY='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
 :root {
   color-scheme: dark;
-  --bg: #23272a; --card: #2a3035; --line: #414b53; --text: #f9fafb;
-  --muted: #cbd5e1; --positive: #4ade80; --negative: #fca5a5;
-  --accent: #82b6ff; --selected: #314760; --up: #4ade80; --down: #ef4444; --entry-level: #bc91ff;
-  font: 16px/1.5 Inter, system-ui, -apple-system, sans-serif;
+  --bg: #0c0d13; --card: #16171f; --raised: #20212c; --well: #101117;
+  --line: #292a35; --border: #262731; --text: #f5f5fb; --muted: #a4a5b8;
+  --faint: #9193a9; --accent: #b6a5ff; --accent-fill: #9379ff; --accent-bg: #2b2546;
+  --positive: #50dfb1; --negative: #ff8296; --up: #36cea3; --down: #fa708a;
+  --entry-level: #ab97ff; --glass: rgba(19,20,29,.95);
+  --line-fill: rgba(146,116,255,.36); --shade: 0 4px 14px #0000000a;
+  --round: 21px; --pad: clamp(15px,4.4vw,22px); --gap: 14px;
+  --bottom: max(env(safe-area-inset-bottom,0px), var(--tg-safe-area-inset-bottom,0px));
+  --top: max(env(safe-area-inset-top,0px),calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)));
+  font: 15px/1.44 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
   color: var(--text); background: var(--bg);
+  -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f1f5f9; --card: #fff; --line: #c5d3e2; --text: #162538; --muted: #43566b;
-  --positive: #166534; --negative: #a51422; --accent: #174992; --selected: #dceaff;
-  --up: #168042; --down: #cc3847; --entry-level: #6b35c0;
+  --bg: #f4f4fa; --card: #fff; --raised: #f3f3fb; --well: #edeef6;
+  --line: #e4e4ee; --border: #e7e7f0; --text: #19192b; --muted: #5e6076;
+  --faint: #6a6b80; --accent: #6543d8; --accent-bg: #eee9ff; --accent-fill: #8062fc;
+  --positive: #00765a; --negative: #bd2949; --up: #0aaf88; --down: #e24c69;
+  --entry-level: #7152ea; --glass: rgba(255,255,255,.95); --line-fill: rgba(130,100,255,.25);
+  --shade: 0 5px 16px #23214905;
 }
-* { box-sizing: border-box; }
-body { margin: 0; }
-[hidden] { display: none !important; }
-.shell {
-  max-width: 46rem; margin: auto;
-  padding: max(1.05rem, env(safe-area-inset-top)) 1rem calc(5.5rem + env(safe-area-inset-bottom));
+* {box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+[hidden],[data-theme="dark"] .moon,[data-theme="light"] .sun {display:none!important}
+.defs {position:absolute;width:0;height:0;pointer-events:none}
+body,h1,h2,h3,p,dl,dd {margin:0}
+body {overflow-wrap:anywhere}
+h1,h2,h3,.brand,.quote strong,.hero-name {letter-spacing:-.035em;line-height:1.2}
+h1 {font-size:clamp(25px,6.6vw,32px)}
+h2 {font-size:18px} h3{font-size:16px}
+strong,h1,h2,h3 {font-weight:650}
+p {text-wrap:pretty}
+button,select {font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button {transition:background .16s,opacity .16s,transform .15s}
+button:active {transform:scale(.982)}
+button:disabled {opacity:.65}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+a {color:var(--accent);text-decoration:none}
+code {font:inherit;font-weight:600;color:var(--accent)}
+.sr {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.ico {flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.row,.masthead,.chart-toolbar,.brand,.tools,.pair,.page-title,.link,.badge,.chart-toolbar a,.eyebrow,.hero-time,.quote,.segmented,.item-title,.alpha-link,summary,.stamp,.comparison {display:flex;align-items:center;gap:8px}
+.row,.chart-toolbar,.masthead,.alpha-link,summary {justify-content:space-between}
+.row>* {min-width:0}
+.muted,.caption,.model-name,.stamp,.empty,.month small {color:var(--muted)}
+.muted,.empty {font-size:14px}
+.caption,.model-name,.stamp {font-size:13px}
+.positive {color:var(--positive)}
+.negative {color:var(--negative)}
+.shell {margin:0 auto;width:min(100%,660px);padding:calc(10px + var(--top)) max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) calc(96px + var(--bottom))}
+.masthead {margin-bottom:15px}
+.brand {font-size:21px;font-weight:750;letter-spacing:-.045em}
+.brand svg {width:32px;height:32px}
+.tools {gap:4px}
+.icon-btn {display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--muted)}
+#refresh,#back {background:var(--card);border:1px solid var(--line);color:var(--text)}
+#refresh:disabled .ico {animation:spin 1s linear infinite}
+#back .ico {transform:rotate(180deg)}
+@keyframes spin {to{transform:rotate(360deg)}}
+.page-title {margin:6px 0 18px;gap:13px}
+#home,.profile-layout,.history-layout,.history-metrics,.detail-layout {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.overview-left,.overview-right,.insights {display:contents}
+.signal-area {order:1}
+#home-chart {order:2}
+.stats-area {order:3}
+#alpha-slot {order:4}
+.recent {order:5}
+.card,.list,.hero,.gate {padding:var(--pad);background:var(--card);border:1px solid var(--border);border-radius:var(--round);box-shadow:var(--shade);min-width:0}
+.card>p,.model-name {margin-top:5px}
+.link {color:var(--accent);font-weight:550;font-size:14px;gap:1px;min-height:40px;margin:-7px -4px -7px 0}
+.link .ico,.picker .ico,.chart-toolbar a .ico,.stamp .ico,.hero-time .ico {width:16px;height:16px}
+.eyebrow {color:#dfd9ff;font-size:12px;line-height:1.35;font-weight:600;letter-spacing:.02em}
+.dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:#76f6cd;box-shadow:0 0 0 4px #72ffd124;flex:none;margin:0 3px}
+.hero,.profile-card,.gate {position:relative;isolation:isolate;overflow:hidden;color:#fff;border-color:#594aaa;background:radial-gradient(ellipse at 116% 18%,#967afa 0%,transparent 50%),linear-gradient(115deg,#231d48 0%,#3b2b84 63%,#5a3bc5 100%)}
+.planet {position:absolute;z-index:-1;pointer-events:none;width:215px;height:172px;right:-32px;top:-19px}
+.hero {display:block;text-align:left;width:100%;padding:19px var(--pad) 16px}
+.hero .planet {opacity:.96;mask-image:linear-gradient(to right,transparent,#000 40%)}
+.hero .model-name,.profile-card p {color:#e0d9fc;font-size:13px}
+.hero-name {font-size:clamp(24px,6.5vw,28px);display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:700;margin:14px 0 4px}
+.hero .model-name {max-width:74%;text-shadow:0 1px 5px #271862;display:block}
+.hero-name .pair-name {white-space:nowrap}
+.hero-name small,.pair-name small {color:inherit;opacity:.72;font-size:.67em;font-weight:500;letter-spacing:-.02em}
+.hero-time {font-size:13px;font-weight:500;gap:6px;min-height:20px;margin-top:8px}
+.hero-time .time-to-go {margin-left:auto;color:#e3ddff}
+.hero .track {background:#dcd6ff40;margin-top:20px;height:4px}
+.hero .fill {background:#f3ecff}
+.hero-extra {margin-top:8px}
+.hero.idle {min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.hero.idle .hero-name {max-width:72%;font-size:23px}
+.idle .dot {background:#d4cbff;box-shadow:0 0 0 4px #cfbaff2e}
+#analysis {margin:10px 0 0 3px;display:flex;align-items:center;gap:7px;font-size:12px}
+#analysis .ico {width:15px;height:15px}
+.badge {font-size:11px;letter-spacing:.035em;font-weight:700;line-height:1.2;gap:3px;border-radius:7px;padding:5px 8px;white-space:nowrap;display:inline-flex}
+.badge .ico {width:14px;height:14px;stroke-width:2.4}
+.badge.negative .ico {transform:rotate(90deg)}
+.badge.positive {background:#20cb9720}
+.badge.negative {background:#ff617e21}
+.hero .badge.positive {color:#77fdd1;background:#16776585}
+.hero .badge.negative {color:#ffcfda;background:#9c2a5066}
+#manual-preview {margin-top:var(--gap);border:1px dashed var(--accent)}
+#manual-content {font-size:14px;display:grid;gap:5px;margin-top:10px}
+#manual-content .model-name {margin:0}
+#manual-content .link {margin:2px 0 -7px}
+.chart-card {padding-bottom:14px}
+.chart-heading {min-height:40px}
+.pair {min-width:0;gap:9px}
+.coin {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;color:#dfd9ff;background:#37365e;font-weight:700;font-size:13px}
+.coin svg {width:100%;height:100%}
+.coin[data-symbol="APE"] {background:#1758bf;color:white}
+.coin[data-symbol="LUNC"] {background:#192d5a;color:#ffdd67}
+.coin[data-symbol="RAD"] {background:#372d50;color:#edb4f8}
+#asset-mark {display:flex}
+.picker {position:relative;display:grid;align-items:center;min-width:0}
+.picker select {appearance:none;-webkit-appearance:none;padding:0 19px 0 0;letter-spacing:-.025em;font-size:17px;font-weight:650;height:40px;width:100%;opacity:1}
+.picker select:disabled {cursor:default;-webkit-text-fill-color:var(--text)}
+.picker option {background:var(--card)}
+.picker .ico {position:absolute;right:0;pointer-events:none;transform:rotate(90deg);color:var(--muted)}
+.picker select:disabled + .ico {display:none}
+#chart-subtitle,#chart-readout {font-size:12px}
+#chart-subtitle {margin:5px 0 0}
+.quote {flex-wrap:wrap;gap:10px;margin:9px 0 3px}
+.quote strong {font-size:28px;letter-spacing:-.035em}
+#chart-change {font-size:13px;font-weight:600}
+#chart {height:clamp(186px,26vh,278px);margin:7px -5px 0;touch-action:pan-y}
+#chart-status:not(:empty) {padding:24px 12px;text-align:center;border-radius:12px;background:var(--well);margin-top:12px}
+#chart-status:not(:empty) + #chart {height:0;overflow:hidden}
+.chart-toolbar {margin-top:8px}
+.chart-toolbar a {font-size:12px;color:var(--muted);gap:3px;min-height:36px}
+#chart-readout {margin-top:9px;color:var(--muted)}
+.segmented {border-radius:13px;background:var(--well);padding:4px;gap:2px}
+.segmented button {display:grid;place-items:center;flex:1;min-height:36px;font-size:14px;font-weight:550;border-radius:10px;color:var(--muted)}
+.segmented button[aria-pressed=true] {background:var(--card);color:var(--text);box-shadow:0 1px 5px #0001}
+.chart-card .segmented {width:fit-content;padding:3px}
+.chart-card .segmented button {min-width:46px;min-height:32px;font-size:13px}
+#chart-types button {min-width:37px}
+#chart-types .ico {width:18px;height:18px}
+.chart-card .segmented button[aria-pressed=true] {background:var(--accent-bg);color:var(--accent);box-shadow:none}
+#forecast-levels {border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.level-values,.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.chart-level {display:grid;align-content:start;gap:2px;font-size:13px;letter-spacing:-.01em}
+.chart-level strong {font-size:12px;color:var(--accent)}
+.level-tp strong {color:var(--positive)}
+.level-sl strong {color:var(--negative)}
+.chart-level .muted,#level-note {font-size:12px}
+#level-note {margin-top:7px}
+.metrics {margin-top:15px}
+.metric {display:grid;gap:3px}
+.metric+.metric {border-left:1px solid var(--line);padding-left:12px}
+.metric span {color:var(--muted);font-size:13px}
+.metric strong {font-size:21px;letter-spacing:-.03em}
+.track {display:block;background:var(--line);height:6px;border-radius:20px;overflow:hidden}
+.fill {display:block;border-radius:inherit;height:100%;background:var(--accent-fill)}
+.stats-area .track,.stat-line .track {margin-top:14px}
+#live-stats .caption {margin-top:10px}
+#chart-price small {color:var(--muted);font-size:14px;letter-spacing:0;font-weight:500}
+#chart-price {white-space:nowrap}
+.detail-alpha summary::after {content:"+";font-size:18px}
+.detail-alpha details[open] summary::after {content:"−"}
+.recent .row {margin:6px 3px 12px}
+.section-title {margin:12px 0}
+.alpha-title {display:flex;align-items:center;gap:8px}
+.alpha-title .ico {color:var(--accent)}
+.alpha-title h2 {font-size:17px}
+#alpha-panel .caption {margin:13px 0 6px}
+.alpha-link {width:100%;text-align:left;font-size:14px;padding-top:13px;border-top:1px solid var(--line);margin-top:14px}
+.alpha-link .ico,.forecast>.ico,summary .ico {color:var(--muted);width:17px;height:17px}
+.comparison {display:grid;grid-template-columns:49px 1fr 54px;font-size:13px;margin-top:6px}
+.comparison strong {text-align:right}
+.comparison + .comparison .fill {background:var(--up)}
+.list {padding:0 var(--pad)}
+.forecast {display:flex;width:100%;align-items:center;text-align:left;gap:10px;padding:15px 0}
+.forecast+.forecast {border-top:1px solid var(--line)}
+.item-main {flex:1;min-width:0;display:grid;gap:4px}
+.item-title {font-size:16px;font-weight:650;flex-wrap:wrap}
+.item-title .badge {font-size:10px;padding:4px 6px;letter-spacing:0}
+.item-title .badge .ico {width:12px;height:12px}
+.item-title strong {margin-left:auto;white-space:nowrap;font-size:15px}
+.item-title .pending {color:var(--accent);font-size:12px;font-weight:550}
+.forecast .model-name,.forecast .caption,.forecast .stamp {font-size:12px;margin:0}
+.stamp {gap:4px}
+.empty {padding:24px 0;text-align:center}
+#signal-list,#history-filter,#status-filter {margin-bottom:15px}
+.stat-line .row {align-items:baseline}
+.stat-line .row strong {font-size:21px}
+.stat-line .model-name {margin:0}
+.stat-line .row span {font-size:13px;color:var(--muted)}
+.month-card {margin-top:var(--gap)}
+.month-group {margin-top:16px}
+.month-group+.month-group {padding-top:14px;border-top:1px solid var(--line)}
+.month-caption {margin-bottom:6px}
+.months {display:flex;gap:1px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.month {display:grid;flex:1;grid-template-rows:80px auto;min-width:43px;max-width:70px;text-align:center;line-height:1.2;padding:4px 0;border-radius:9px}
+.month[aria-pressed=true] {background:var(--raised)}
+.month-track {position:relative}
+.month-track::after {content:"";height:1px;background:var(--line);position:absolute;top:50%;left:0;right:0}
+.month-bar {width:52%;position:absolute;left:24%;border-radius:4px;min-height:2px;background:var(--up);bottom:50%}
+.month-bar.down {top:50%;bottom:auto;background:var(--down)}
+.month small {font-size:11px;padding-top:6px}
+.month-readout {font-size:14px;margin-top:5px}
+.detail-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}
+.detail-grid dt {color:var(--muted);font-size:13px}
+.detail-grid dd {margin:2px 0 0;font-weight:550}
+.detail-grid small {font-weight:400;font-size:12px;color:var(--muted);display:block;margin-top:4px}
+.detail-alpha {border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+.detail-alpha h3 {color:var(--accent)}
+.detail-alpha p,.position {font-size:13px;color:var(--muted);margin:5px 0}
+.detail-alpha strong {display:block;margin-top:9px}
+.detail-alpha details {margin:6px 0 -7px;font-size:13px}
+.detail-alpha summary {padding:7px 0;color:var(--accent)}
+.detail .row .pair-name {font-size:20px}
+.detail .row {flex-wrap:wrap}
+.detail .position {margin-top:12px}
+.detail .result {margin:14px 0 0;font-weight:600}
+.profile-card {min-height:151px;display:grid;align-content:center;justify-items:start}
+.profile-card .planet {top:-8px}
+.profile-card .ico {width:26px;height:26px;margin-bottom:12px}
+.profile-layout .segmented {margin-top:15px}
+summary {cursor:pointer;list-style:none;padding:15px 0;font-weight:550}
+summary::-webkit-details-marker {display:none}
+.help summary::after {content:"+";font-size:18px;color:var(--accent)}
+.help details[open] summary::after {content:"−"}
+.help details p {color:var(--muted);font-size:14px;padding-bottom:15px}
+.help details+details {border-top:1px solid var(--line)}
+.help {padding-bottom:6px}
+.tabs {position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);padding:5px max(5px,calc((100vw - 600px)/2)) calc(6px + var(--bottom));background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.tabs button {display:grid;place-items:center;gap:5px;color:var(--faint);font-weight:550;font-size:12px;padding:6px 1px}
+.tabs .ico {width:23px;height:23px}
+.tabs [aria-current] {color:var(--accent)}
+.tabs [aria-current] .ico {stroke-width:2.15}
+.gate {max-width:480px;margin:clamp(16px,5vh,60px) auto;padding:24px 26px 26px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#443488,transparent 58%),linear-gradient(162deg,#221b47,#15152a);border-color:#443971}
+.gate .planet {position:static;display:block;width:min(100%,320px);height:auto;aspect-ratio:290/222;margin:-10px auto 4px}
+.gate .eyebrow {justify-content:center;color:#c1b2ff}
+.gate h1 {margin:12px 0}
+.gate p {font-size:15px;color:#d1cee8;margin:0 auto;max-width:350px}
+.gate details {border-top:1px solid #ffffff24;margin-top:23px;text-align:left}
+.gate summary {padding:16px 0 0}
+.gate summary .ico {color:#c4b5ff}
+.gate details[open] .ico {transform:rotate(90deg)}
+.gate details p {margin-top:12px;font-size:14px}
+.gate code {color:#d8d0ff}
+.primary {background:#ae98ff;color:#1b1434;border-radius:13px;font-weight:650;padding:13px;width:100%;margin-top:20px}
+@media (hover:hover) {
+  button:hover,.forecast:hover .ico,summary:hover {color:var(--accent)}
+  .primary:hover {color:#000}
+  .hero:hover,.gate summary:hover {color:#fff;filter:brightness(1.09)}
+  .forecast:hover {color:var(--text);background:var(--raised)}
 }
-.masthead, .brand, .chart-heading, .forecast-head { display: flex; align-items: center; gap: .75rem; }
-.masthead, .chart-heading, .forecast-head { justify-content: space-between; }
-.masthead { padding-bottom: 1.15rem; border-bottom: 1px solid var(--line); margin-bottom: 1.35rem; }
-.brand { font-size: 1.1rem; }
-.brand-mark {
-  display: grid; place-items: center;
-  width: 2.45rem; height: 2.45rem; border-radius: .75rem;
-  background: var(--selected); color: var(--accent); font-weight: 750; letter-spacing: -.08em;
+@media (max-width:420px) {
+  .level-values {display:flex;flex-direction:column}
+  .chart-level {display:flex;flex-wrap:wrap;gap:5px 10px}
+  .chart-level strong {min-width:54px}
+  .chart-level .muted {margin-left:auto}
 }
-h1, h2, p { margin: 0; }
-h1 { font-size: clamp(1.65rem, 5vw, 2.15rem); line-height: 1.2; margin-bottom: .35rem; letter-spacing: -.035em; }
-h2 { font-size: 1.13rem; line-height: 1.3; }
-.screen > h2 { margin: 1.15rem 0 .65rem; }
-.muted, small, .forecast-time { color: var(--muted); }
-small, .muted, .forecast-time { font-size: .9rem; }
-.gate { border: 1px solid var(--line); background: var(--card); padding: 1.15rem; border-radius: 1rem; }
-.card, .metric, .forecast {
-  border: 1px solid var(--line); border-radius: .95rem; background: var(--card);
+@media (max-width:374px) {
+  .shell {padding-left:11px;padding-right:11px}
+  .hero-name {font-size:21px;gap:6px}
+  .hero .planet,.profile-card .planet {width:172px;right:-39px;top:-18px}
+  .hero .model-name {font-size:12px;max-width:78%}
+  .hero-time {font-size:12px}
+  .badge {font-size:10px;padding:4px 6px}
+  .metric span,.chart-level {font-size:12px}
+  .forecast {gap:6px}
+  .item-title {font-size:14px;gap:5px}
+  .item-title strong {font-size:13px}
+  .forecast>.ico {display:none}
+  .pair {gap:6px}
+  .picker select {font-size:15px}
+  .segmented button {font-size:13px}
+  #chart-types button {min-width:34px}
+  .chart-toolbar a {font-size:11px}
+  .profile-card h2 {max-width:70%}
+  .detail-grid small {font-size:11px}
+  .quote strong {font-size:24px}
 }
-.card { margin-top: .9rem; padding: 1rem; }
-.card p + p { margin-top: .45rem; }
-.spotlight { padding-bottom: .9rem; }
-#active-list { padding-top: .55rem; }
-.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-top: 1rem; }
-.metric { padding: .65rem .65rem .55rem; }
-.metric span { color: var(--muted); display: block; font-size: .875rem; }
-.metric strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-button, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-button:disabled { opacity: .58; }
-.button, select {
-  border: 1px solid var(--line); background: var(--card); border-radius: .65rem;
-  padding: .5rem .7rem; font-size: .9rem; min-height: 2.55rem;
+@media (min-width:850px) {
+  .shell {width:min(100%,1110px);padding:calc(18px + var(--top)) 30px 60px}
+  .masthead {height:53px;margin-bottom:30px}
+  .tabs {position:absolute;top:calc(17px + var(--top));bottom:auto;left:50%;transform:translateX(-50%);display:flex;gap:4px;width:max-content;padding:5px;border:1px solid var(--border);border-radius:17px;background:var(--card)}
+  .tabs button {display:flex;padding:10px 13px;border-radius:12px;font-size:14px;gap:7px}
+  .tabs .ico {width:18px;height:18px}
+  .tabs [aria-current] {background:var(--accent-bg)}
+  #home {grid-template-columns:minmax(328px,.8fr) minmax(0,1.25fr);align-items:start;gap:20px}
+  .overview-left,.overview-right,.insights {display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+  .signal-area {order:0}
+  .recent .row {margin-top:0}
+  .hero {min-height:182px}
+  .hero .planet {top:-8px}
+  #chart {height:265px}
+  .history-layout,.detail-layout {grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr);align-items:start;gap:21px}
+  #signal-browser {max-width:720px;margin:auto}
+  .section-title {margin:0 0 14px}
+  .profile-layout {grid-template-columns:1fr 1fr;align-items:start;gap:20px}
+  .help {grid-row:1/4;grid-column:2}
+  .profile-layout>p {grid-column:1}
+  #theme-filter {margin-top:20px}
 }
-.button:hover { border-color: var(--accent); }
-.subtle { background: transparent; }
-.segmented { display: flex; flex-wrap: wrap; gap: .4rem; margin: .85rem 0; }
-.segmented button {
-  min-height: 2.45rem; padding: .4rem .8rem; background: transparent;
-  border: 1px solid var(--line); border-radius: .65rem; font-size: .9rem;
+@media (min-width:850px) and (max-width:980px) {
+  .tabs {left:54%}
+  .tabs button {padding:10px 9px}
+  .hero .planet,.profile-card .planet {width:180px;right:-40px}
+  .hero-name {font-size:23px}
+  .hero .model-name {font-size:12px;max-width:82%}
 }
-.segmented button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); color: var(--text); }
-.chart-heading { align-items: flex-start; }
-.chart-heading select { max-width: 46%; }
-.chart-intervals { margin-bottom: .35rem; }
-.chart-card { min-width: 0; }
-#chart { height: clamp(250px, 42vh, 360px); min-width: 0; width: 100%; touch-action: pan-y; }
-#chart-status:not(:empty) { padding: .6rem 0; }
-.chart-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin-top: .4rem; font-size: .875rem; }
-.level-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; margin-top: .65rem; }
-.chart-level { display: grid; gap: .2rem; padding: .5rem; border: 1px solid var(--line); border-radius: .65rem; font-size: .8rem; }
-.chart-level strong { color: var(--level-color); }
-.level-entry { --level-color: var(--entry-level); }
-.level-tp { --level-color: var(--up); }
-.level-sl { --level-color: var(--down); }
-.level-note { margin: .5rem 0 0; font-size: .8rem; }
-a { color: var(--accent); }
-.list { display: grid; gap: .5rem; }
-.forecast { padding: .7rem .8rem; width: 100%; text-align: left; }
-.forecast-head { align-items: baseline; }
-.forecast p + p { margin-top: .15rem; }
-.model-name { font-size: .94rem; font-weight: 600; overflow-wrap: anywhere; }
-.chart-heading > div { min-width: 0; overflow-wrap: anywhere; }
-.forecast-tag { font-weight: 700; font-size: .9rem; }
-.positive { color: var(--positive); }
-.negative { color: var(--negative); }
-.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin: .65rem 0 0; }
-.detail-grid dt { color: var(--muted); font-size: .875rem; }
-.detail-grid dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
-.history-metrics { display: grid; gap: .6rem; }
-.stat-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; }
-.month-group { margin-top: .8rem; }
-.month-caption { margin-bottom: .4rem; }
-.months { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.2rem, 1fr)); gap: .25rem; }
-.month { display: grid; grid-template-rows: 5.2rem auto; text-align: center; min-width: 0; }
-.month-track { position: relative; border-bottom: 1px solid var(--line); }
-.month-track::after { content: ""; height: 1px; background: var(--line); position: absolute; top: 50%; left: 0; right: 0; }
-.month-bar { width: 62%; position: absolute; left: 19%; border-radius: .25rem; min-height: 1px; background: var(--up); bottom: 50%; }
-.month-bar.down { top: 50%; bottom: auto; background: var(--down); }
-.month small { font-size: .75rem; padding-top: .3rem; }
-.tabs {
-  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: min(100%, 46rem); display: grid; grid-template-columns: repeat(4, 1fr);
-  background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
-  z-index: 4;
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
 }
-.tabs button {
-  display: grid; place-items: center; gap: .15rem; border: 0;
-  background: transparent; color: var(--muted); padding: .42rem .25rem .55rem;
-  font-size: .875rem; line-height: 1.25;
-}
-.tabs button span { font-size: 1.25rem; line-height: 1.12; }
-.tabs button[aria-current="page"] { color: var(--accent); font-weight: 650; }
 </style>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
   <!--
@@ -359,7 +552,7 @@ const percentage = new Intl.NumberFormat("ru-RU", {
 });
 const states = {
   tab: "home", filter: "all", asset: "ATOM", homeAsset: null, interval: "4h",
-  selected: null, data: null, chartRequest: null, markRequest: null, markTimer: null
+  status: "all", type: "bars", selected: null, data: null, chartRequest: null, markRequest: null, markTimer: null
 };
 let chart, candleSeries, markers;
 let priceLines = [];
@@ -371,18 +564,35 @@ function node(tag, value = "", css = "") {
   return el;
 }
 
-function viewGate(message) {
-  byId("alpha-panel")?.remove();
+function icon(name, css = "ico") {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,"svg");
+  const use = document.createElementNS(ns,"use");
+  svg.setAttribute("class",css);
+  svg.setAttribute("aria-hidden","true");
+  use.setAttribute("href","#i-"+name);
+  svg.append(use);
+  return svg;
+}
+
+function viewGate(message, retry = false) {
   states.chartRequest?.abort();
+  clearInterval(states.progressTimer);
   stopMark();
-  states.data = null;
-  ["active-list","history-list","signal-list","signal-detail","months","history-summary","live-stats","manual-content"].forEach(
-    id => byId(id).replaceChildren());
+  states.data = states.selected = states.chartData = states.homeAsset = null;
+  states.preview = false;
+  states.tab = "home";
+  states.previous = null;
+  telegramBack(false);
+  ["active-list","recent-list","history-list","signal-list","signal-detail","months","history-summary",
+    "live-stats","manual-content","alpha-slot"].forEach(id => byId(id).replaceChildren());
   if (candleSeries) candleSeries.setData([]);
-  byId("workspace").hidden = true;
-  byId("refresh").hidden = true;
-  byId("notice").hidden = false;
+  byId("workspace").hidden = byId("refresh").hidden = true;
+  byId("gate").hidden = false;
+  byId("gate-title").textContent = retry ? "Сервер недоступен" : "Доступ к прогнозам";
   byId("notice").textContent = message;
+  byId("retry").hidden = !retry;
+  byId("how").hidden = retry;
 }
 
 async function api(path, query, signal, keepView = false) {
@@ -403,6 +613,7 @@ async function api(path, query, signal, keepView = false) {
       throw error;
     }
     const body = response.status === 403 ? await response.json().catch(() => null) : null;
+    if (signal?.aborted) return null;
     viewGate(response.status === 403
       ? body?.error === "consent_required"
         ? "Открой чат с ботом, введи /start и прими условия, затем открой Mini App заново."
@@ -449,7 +660,16 @@ function showManualPreview(value) {
   if (value.tp != null && value.sl != null) {
     content.append(node("p",`TP ${digits.format(value.tp)} · SL ${digits.format(value.sl)} USDT`, "muted"));
   }
-  content.append(deadline,status);
+  const show=node("button","Показать тест на графике","link");
+  show.type="button";
+  show.append(icon("next"));
+  show.addEventListener("click",()=>{
+    states.preview=true;
+    states.homeAsset=value.asset;
+    showChart();
+    byId("home-chart").scrollIntoView({block:"start"});
+  });
+  content.append(deadline,status,show);
 }
 
 function outcome(entry) {
@@ -465,8 +685,107 @@ function alphaLabel(alpha) {
   return alpha.signed == null ? state : state + " · " + outcome(alpha);
 }
 
+function coin(symbol) {
+  const el = node("span","","coin");
+  el.dataset.symbol = symbol;
+  el.setAttribute("aria-hidden","true");
+  const artwork = {
+    ATOM: '<g fill="none" stroke="currentColor" stroke-width="1.25"><ellipse cx="18" cy="18" rx="13" ry="5"/><ellipse cx="18" cy="18" rx="13" ry="5" transform="rotate(60 18 18)"/><ellipse cx="18" cy="18" rx="13" ry="5" transform="rotate(120 18 18)"/></g><circle cx="18" cy="18" r="2" fill="white"/>',
+    LUNC: '<circle cx="18" cy="18" r="12" fill="#ffca37"/><path d="M8 11Q29 19 29 24Q22 26 14 22Q6 17 8 11M20 6Q30 9 30 17Q21 13 20 6" fill="#3556b9"/>'
+  };
+  if (Object.prototype.hasOwnProperty.call(artwork,symbol)) {
+    el.innerHTML = '<svg viewBox="0 0 36 36">'+artwork[symbol]+'</svg>';
+  } else el.textContent = symbol.slice(0,2);
+  return el;
+}
+
+function badge(side) {
+  const tag = node("span",side,"badge "+sideClass(side));
+  tag.prepend(icon("arrow"));
+  return tag;
+}
+
+function pairName(entry) {
+  const name = node("span",entry.asset,"pair-name");
+  name.append(node("small","/USDT"));
+  return name;
+}
+
+function track(ratio) {
+  const bar = node("span","","track");
+  bar.setAttribute("aria-hidden","true");
+  const fill = node("span","","fill");
+  fill.style.width = Math.max(0,Math.min(1,ratio))*100+"%";
+  bar.append(fill);
+  return bar;
+}
+
+function resultClass(value) {
+  return value == null ? "pending" : value > 0 ? "positive" : value < 0 ? "negative" : "";
+}
+
+function progressTime(entry,bar,deadline) {
+  const now = Date.now()/1000;
+  const left = Math.ceil((entry.end_ts-now)/60);
+  bar.firstChild.style.width = Math.min(100,Math.max(0,
+    100*(now-entry.reference_ts)/(entry.end_ts-entry.reference_ts)))+"%";
+  deadline.textContent = now < entry.reference_ts ? "Ждём цену" : left <= 0 ? "Ждём итог"
+    : "Ещё "+Math.floor(left/60)+" ч "+String(left%60).padStart(2,"0")+" мин";
+}
+
+function showActive(active) {
+  clearInterval(states.progressTimer);
+  const entry = active[0];
+  const hero = node(entry ? "button":"div","","hero"+(entry ? "" : " idle"));
+  const label = node("span",entry ? "Активный сигнал  ·  №"+entry.number : "Анализ каждые 4 часа","eyebrow");
+  label.prepend(node("span","","dot"));
+  const title = node("span","","hero-name");
+  if (entry) title.append(pairName(entry),badge(entry.side));
+  else title.textContent = "Ждём сигнал";
+  hero.append(icon("orbit","planet"),label,title,
+    node("span",entry ? modelName(entry) : states.data.active_model,"model-name"));
+  if (entry) {
+    hero.type = "button";
+    const bar = track(0);
+    const time = node("span","","hero-time");
+    const deadline = node("span","","time-to-go");
+    const end = new Date(entry.end_ts*1000);
+    const hour = end.toLocaleTimeString("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"});
+    time.append(icon("clock"),node("span","Итог в "+hour+" МСК"),deadline,icon("next"));
+    hero.append(bar,time);
+    progressTime(entry,bar,deadline);
+    states.progressTimer = setInterval(()=>progressTime(entry,bar,deadline),15000);
+    hero.addEventListener("click",()=>openSignal(entry));
+  }
+  byId("active-list").replaceChildren(hero);
+  if (active.length>1) {
+    const extra = node("div","","list hero-extra");
+    extra.append(...active.slice(1).map(item));
+    byId("active-list").append(extra);
+  }
+  const last = states.data.last_analysis;
+  byId("analysis").replaceChildren(icon("pulse"),node("span",last ? "Последний анализ · "+last : "Первый анализ ещё не завершён"));
+}
+
+function accuracy(n,total) {
+  return total ? digits.format(Math.round(n*1000/total)/10)+"%" : "—";
+}
+
+function showStats(data) {
+  const rows = data.forecasts.filter(f=>modelName(f)===data.active_model);
+  const closed = rows.filter(f=>f.signed!=null);
+  const wins = closed.filter(f=>f.signed>0).length;
+  byId("active-model").textContent = data.active_model;
+  const metrics = node("div","","metrics");
+  metrics.append(metric("Точность",accuracy(wins,closed.length)),metric("Верных",wins),metric("Проверено",closed.length));
+  byId("live-stats").replaceChildren(metrics,closed.length ? track(wins/closed.length)
+    : node("p","Статистика появится после первой проверки.","caption"));
+}
+
 function showAlpha(data) {
-  byId("alpha-panel")?.remove();
+  const slot = byId("alpha-slot");
+  slot.replaceChildren();
+  slot.hidden = !data.alpha_model;
   if (!data.alpha_model) return;
   const panel = node("article","","card");
   panel.id = "alpha-panel";
@@ -474,55 +793,62 @@ function showAlpha(data) {
   const closed = rows.filter(f => f.alpha.signed != null);
   const paired = closed.filter(f => f.signed != null);
   const wins = closed.filter(f => f.alpha.signed > 0).length;
-  panel.append(node("h2",data.alpha_model),
-    node("p","Симуляция по тем же прогнозам. Стоп 10% против направления, без комиссии.","muted"));
+  const title = node("div","","alpha-title");
+  title.append(icon("shield"),node("h2",data.alpha_model));
+  panel.append(title,node("p","Симуляция со стопом 10% без комиссий.","muted"));
   if (rows.length) {
     const metrics = node("div","","metrics");
     metrics.append(metric("Закрыто",closed.length),metric("В плюсе",wins),
       metric("По стопу",closed.filter(f => f.alpha.state === "stopped").length));
     panel.append(metrics);
     if (paired.length) {
-      const mainWins = paired.filter(f => f.signed > 0).length;
-      const alphaWins = paired.filter(f => f.alpha.signed > 0).length;
-      panel.append(node("p",`В плюсе из ${paired.length} общих итогов · Wait ${mainWins} · Альфа ${alphaWins}`));
+      panel.append(node("p","В плюсе на одних и тех же сигналах","caption"));
+      for (const [label,correct] of [["Wait",paired.filter(f=>f.signed>0).length],
+          ["Альфа",paired.filter(f=>f.alpha.signed>0).length]]) {
+        const row = node("div","","comparison");
+        row.append(node("span",label),track(correct/paired.length),node("strong",correct+" / "+paired.length));
+        panel.append(row);
+      }
     }
     const unfilled = rows.filter(f => f.alpha.state === "unfilled").length;
-    if (unfilled) panel.append(node("p",`Без расчётного выхода — ${unfilled}`,"muted"));
+    if (unfilled) panel.append(node("p","Без расчётного выхода — "+unfilled,"muted"));
     const last = rows[0];
-    const button = node("button",`№${last.number} · ${last.asset} · ${alphaLabel(last.alpha)}`,"forecast");
+    const button = node("button",`№${last.number} · ${last.asset} · ${alphaLabel(last.alpha)}`,"alpha-link");
+    button.append(icon("next"));
     button.type = "button";
-    button.addEventListener("click", () => { states.selected = last; selectTab("signals"); });
+    button.addEventListener("click",()=>openSignal(last));
     panel.append(button);
   } else {
-    panel.append(node("p","Появится с первым прогнозом Wait.","muted"));
+    panel.append(node("p","Появится с первым прогнозом Wait.","caption"));
   }
-  byId("home-chart").before(panel);
+  slot.append(panel);
 }
 
 function item(entry) {
-  const button = node("button", "", "forecast");
+  const button = node("button","","forecast");
   button.type = "button";
-  const heading = node("div", "", "forecast-head");
-  heading.append(
-    node("strong", `${entry.asset}/USDT`),
-    node("span", entry.side, `forecast-tag ${sideClass(entry.side)}`)
-  );
-  button.append(
-    heading,
-    modelLabel(entry),
-    node("p", `${entry.cohort === "history" ? "Ретротест" : "Live"} · №${entry.number} · ${outcome(entry)}`),
-    node("p", entry.reference_at, "forecast-time")
-  );
-  if (entry.alpha) button.append(node("p","Альфа · " + alphaLabel(entry.alpha),"forecast-time"));
-  button.addEventListener("click", () => {
-    states.selected = entry;
-    selectTab("signals");
-  });
+  const main = node("span","","item-main");
+  const title = node("span","","item-title");
+  title.append(pairName(entry),badge(entry.side),
+    node("strong",entry.signed==null ? "Активен" : outcome(entry),resultClass(entry.signed)));
+  const cohort = entry.cohort==="history" ? "Ретротест · " : "";
+  main.append(title,node("span",cohort+modelName(entry),"model-name"),
+    node("span",`№${entry.number} · ${entry.reference_at}`,"stamp"));
+  if (entry.alpha) main.append(node("span","Альфа · "+alphaLabel(entry.alpha),"caption"));
+  button.append(coin(entry.asset),main,icon("next"));
+  button.addEventListener("click",()=>openSignal(entry));
   return button;
 }
 
 function populate(id, entries, empty) {
-  byId(id).replaceChildren(...(entries.length ? entries.map(item) : [node("p",empty,"muted")]));
+  byId(id).replaceChildren(...(entries.length ? entries.map(item) : [node("p",empty,"empty")]));
+}
+
+function renderSignals() {
+  const rows = states.data.forecasts.filter(f=>states.status==="all" ||
+    (states.status==="active" ? f.signed==null : f.signed!=null));
+  populate("signal-list",rows,states.status==="active" ? "Активных сигналов пока нет." :
+    states.status==="closed" ? "Завершённых сигналов пока нет." : "Пока нет опубликованных сигналов.");
 }
 
 function metric(title, value) {
@@ -535,9 +861,11 @@ function summaryLine(label, entries) {
   const settled = entries.filter(entry => entry.signed !== null);
   const correct = settled.filter(entry => entry.signed > 0).length;
   const line = node("article", "", "card stat-line");
-  line.append(node("strong",label),node("span",settled.length
-    ? `${correct} из ${settled.length} верно · ${digits.format(Math.round(correct/settled.length*1000)/10)}%`
-    : "Проверенных прогнозов пока нет", "muted"));
+  const row = node("div","","row");
+  row.append(node("strong",accuracy(correct,settled.length)),
+    node("span",settled.length ? `Верно ${correct} из ${settled.length}` : "Пока нет итогов"));
+  line.append(row,node("p",label,"model-name"));
+  if (settled.length) line.append(track(correct/settled.length));
   return line;
 }
 
@@ -556,9 +884,13 @@ function monthly(entries, label) {
   const grid = node("div", "", "months");
   const values = [...months.entries()].sort((a,b) => a[0].localeCompare(b[0]));
   const peak = Math.max(1,...values.map(([,value]) => Math.abs(value)));
+  const readout=node("p","","month-readout");
+  readout.setAttribute("aria-live","polite");
   values.forEach(([key,value]) => {
-    const column = node("div", "", "month");
-    column.title = `${key} · ${percentage.format(value)}%`;
+    const column = node("button", "", "month");
+    const [year,month]=key.split("-").map(Number);
+    const label=new Date(Date.UTC(year,month-1,1)).toLocaleDateString("ru-RU",{year:"numeric",month:"long",timeZone:"UTC"});
+    column.title = `${label} · ${percentage.format(value)}%`;
     column.setAttribute("aria-label", column.title);
     const track = node("div", "", "month-track");
     if (value) {
@@ -567,18 +899,27 @@ function monthly(entries, label) {
       track.append(bar);
     }
     column.append(track, node("small", `${key.slice(5)}/${key.slice(2,4)}`));
+    column.type="button";
+    const select=()=>{
+      grid.querySelectorAll("button").forEach(el=>el.setAttribute("aria-pressed",String(el===column)));
+      readout.className="month-readout "+resultClass(value);
+      readout.textContent=column.title;
+    };
+    column.addEventListener("click",select);
     grid.append(column);
+    if (key===values[values.length-1][0]) select();
   });
-  wrap.append(grid);
+  wrap.append(grid,readout);
+  requestAnimationFrame(()=>{ grid.scrollLeft=grid.scrollWidth; });
   return wrap;
 }
 
 function renderHistory() {
   const live = states.data.forecasts;
   const history = states.data.historical_forecasts;
-  const cohorts = states.data.can_view_history === false ? [["Live",live]]
-    : states.filter === "all" ? [["Live",live],["Ретротест",history]]
-    : states.filter === "live" ? [["Live",live]] : [["Ретротест",history]];
+  const cohorts = states.data.can_view_history === false ? [["Публикации",live]]
+    : states.filter === "all" ? [["Публикации",live],["Ретротест",history]]
+    : states.filter === "live" ? [["Публикации",live]] : [["Ретротест",history]];
   const groups = [];
   for (const [label, entries] of cohorts) {
     const models = new Map();
@@ -593,7 +934,7 @@ function renderHistory() {
   byId("history-summary").replaceChildren(...groups.map(([label,entries]) => summaryLine(label,entries)));
   const charts = groups.map(([label,entries]) => monthly(entries,label)).filter(Boolean);
   byId("month-caption").textContent = charts.length
-    ? "Сумма изменений по направлению прогнозов, %"
+    ? "Сумма движений по направлению прогнозов, %. Нажми на столбец для просмотра."
     : "График появится после расчёта исходов.";
   byId("months").replaceChildren(...charts);
   const entries = groups.flatMap(([,items]) => items).sort(
@@ -602,116 +943,186 @@ function renderHistory() {
 }
 
 function detail(entry) {
-  const box = node("article","","card");
-  box.append(node("h2",`Прогноз №${entry.number} · ${entry.asset}/USDT · ${entry.side}`));
-  box.append(modelLabel(entry));
-  const result = entry.signed === null ? "В процессе"
-    : `${entry.signed > 0 ? "Верный" : entry.signed < 0 ? "Ошибочный" : "Без движения"} · ${outcome(entry)}`;
-  box.append(node("p",`${entry.cohort === "history" ? "Ретротест" : "Live"} · ${result}`));
+  const box = node("article","","card detail");
+  const heading = node("div","","row");
+  const pair = node("h2","","pair");
+  pair.append(coin(entry.asset),pairName(entry),badge(entry.side));
+  heading.append(pair,node("span",entry.cohort==="history" ? "Ретротест" : "Публикация","caption"));
+  const value = entry.signed;
+  const verdict = value>0 ? "Верный прогноз" : value<0 ? "Ошибочный прогноз" : "Без движения";
+  const result = value==null ? "Прогноз в процессе" : verdict+" · "+outcome(entry);
+  box.append(heading,node("p",modelName(entry),"model-name"),node("p",result,"result "+resultClass(value)));
   const grid = node("dl","","detail-grid");
-  const rows = [
-    ["Отсчёт",entry.reference_at],["Итог",entry.end_at],
-    ["Цена отсчёта",entry.entry == null ? "Ожидается" : `${digits.format(entry.entry)} USDT`],
-    ["Цена через сутки",entry.exit == null ? "Ожидается" : `${digits.format(entry.exit)} USDT`]
-  ];
-  rows.forEach(([label,value]) => {
+  for (const [label,price,time] of [["Цена отсчёта",entry.entry,entry.reference_at],
+                                     ["Через 24 часа",entry.exit,entry.end_at]]) {
     const group = node("div");
-    group.append(node("dt",label),node("dd",value));
+    const dd = node("dd",price==null ? "Ожидается" : digits.format(price)+" USDT");
+    dd.append(node("small",time));
+    group.append(node("dt",label),dd);
     grid.append(group);
-  });
+  }
   box.append(grid);
-  if (entry.simulated_usdt != null) {
-    const label = entry.side === "SHORT" ? "Size90" : "Базовый номинал LONG";
-    const change = entry.signed == null ? "" :
-      ` · ${percentage.format(entry.simulated_usdt * entry.signed / 100)} USDT до комиссий`;
-    box.append(node("p",`${label} · симуляция ${entry.simulated_usdt.toFixed(2)} USDT${change}`));
+  if (entry.simulated_usdt!=null) {
+    const name = entry.side==="SHORT" ? "Size90" : "Номинал LONG";
+    const change = value==null ? "" : " · "+percentage.format(entry.simulated_usdt*value/100)+" USDT до комиссий";
+    box.append(node("p",`${name} · симуляция ${digits.format(entry.simulated_usdt)} USDT${change}`,"position"));
   }
   if (entry.alpha) {
-    const a = entry.alpha;
-    const alpha = node("section","","card");
-    alpha.append(node("h2",a.model),node("p",alphaLabel(a)),
-      node("p",a.stop == null ? "Ждём цену отсчёта" : `Стоп 10% · ${digits.format(a.stop)} USDT`));
-    if (a.trigger_at) alpha.append(node("p","Касание · " + a.trigger_at));
-    if (a.exit != null) alpha.append(node("p",`Выход · ${digits.format(a.exit)} USDT · ${a.exit_at}`));
-    alpha.append(node("p","После касания берём открытие первой минуты со сделками в течение часа. Убыток может превысить 10%. Срок основного прогноза — 24 часа.","muted"));
+    const a=entry.alpha;
+    const alpha=node("section","","detail-alpha");
+    alpha.append(node("h3",a.model),node("strong",alphaLabel(a),resultClass(a.signed)),
+      node("p",a.stop==null ? "Ждём цену отсчёта" : "Стоп 10% · "+digits.format(a.stop)+" USDT"));
+    if (a.trigger_at) alpha.append(node("p","Касание · "+a.trigger_at));
+    if (a.exit!=null) alpha.append(node("p",`Выход · ${digits.format(a.exit)} USDT · ${a.exit_at}`));
+    const explanation=node("details");
+    explanation.append(node("summary","Как считается стоп?"),node("p",
+      "После касания берём открытие первой минуты со сделками в течение часа. Убыток может превысить 10%. Срок основного прогноза — 24 часа."));
+    alpha.append(explanation);
     box.append(alpha);
   }
   return box;
 }
 
 function chartSelection() {
-  if (states.tab === "signals") return states.selected;
-  const preview = states.data.manual_preview;
-  const active = states.data.forecasts.filter(row => row.signed === null);
-  if (!states.homeAsset) return preview ?? active[0] ?? null;
-  if (preview?.asset === states.homeAsset) return preview;
-  return active.find(row => row.asset === states.homeAsset) ?? null;
+  if (states.tab==="signals") return states.selected;
+  const preview=states.data.manual_preview;
+  const active=states.data.forecasts.filter(f=>f.signed==null);
+  if (states.preview && preview?.asset===states.homeAsset) return preview;
+  if (!states.homeAsset) return active[0] ?? preview ?? null;
+  return active.find(f=>f.asset===states.homeAsset) ?? (preview?.asset===states.homeAsset ? preview : null);
 }
 
 function showChart() {
-  const selection = chartSelection();
-  byId("asset").value = selection?.asset ?? states.asset;
-  byId("asset").disabled = !!selection && states.tab === "signals";
-  byId("chart-title").textContent = selection ? `${selection.asset}/USDT · ${selection.side}` : "График рынка";
-  byId("chart-subtitle").textContent = selection
-    ? modelName(selection) + (selection.probability != null ? " · Тест" : "")
-    : "Закрытые свечи Binance Spot";
+  const selection=chartSelection();
+  const asset=selection?.asset ?? states.homeAsset ?? states.asset;
+  byId("asset").value=asset;
+  byId("asset").disabled=states.tab==="signals";
+  byId("asset-mark").replaceChildren(coin(asset));
+  const subtitle=selection ? (selection.probability!=null ? "Тест · " :
+    (selection.cohort==="history" ? "Ретротест · " : "")+"№"+selection.number+" · ")+selection.side+" · "+modelName(selection) : "Binance Spot · закрытые свечи";
+  byId("chart-subtitle").textContent=subtitle;
   loadChart(selection);
 }
 
-function selectTab(tab) {
-  states.tab = tab;
-  document.querySelectorAll(".screen").forEach(el => {el.hidden = el.id !== tab;});
+function telegramBack(visible) {
+  if (!app?.BackButton || !app.isVersionAtLeast?.("6.1")) return;
+  if (visible) app.BackButton.show();
+  else app.BackButton.hide();
+}
+
+function openSignal(entry) {
+  states.previous={tab:states.tab,scroll:window.scrollY};
+  states.selected=entry;
+  selectTab("signals");
+}
+
+function backToList() {
+  const previous=states.previous;
+  if (!states.selected || !states.data) return;
+  selectTab(previous?.tab ?? "signals",false);
+  window.scrollTo(0,previous?.scroll ?? 0);
+}
+
+function selectTab(tab,preserve=true,scroll=true) {
+  states.tab=tab;
+  if (!preserve || tab!=="signals") states.selected=states.previous=null;
+  const selected=states.selected;
+  document.querySelectorAll(".screen").forEach(el => {el.hidden=el.id!==tab;});
   document.querySelectorAll("[data-tab]").forEach(button => {
-    if (button.dataset.tab === tab) button.setAttribute("aria-current","page");
+    if (button.dataset.tab===tab) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   });
-  if (tab === "home" || tab === "signals") {
-    byId(tab === "home" ? "home-chart" : "signal-chart").append(byId("chart-card"));
-    byId("chart-card").hidden = false;
-    byId("signal-detail").replaceChildren(...(states.selected ? [detail(states.selected)] : []));
+  byId("back").hidden=!selected;
+  byId("signal-browser").hidden=!!selected;
+  byId("signals-title").textContent=selected ? "Сигнал №"+selected.number : "Сигналы";
+  byId("signal-detail").replaceChildren(...(selected ? [detail(selected)] : []));
+  telegramBack(!!selected);
+  if (tab==="home" || selected) {
+    byId(tab==="home" ? "home-chart" : "signal-chart").append(byId("chart-card"));
+    byId("chart-card").hidden=false;
     showChart();
   } else {
     states.chartRequest?.abort();
     stopMark();
-    byId("chart-card").hidden = true;
-    if (tab === "history") renderHistory();
+    byId("chart-card").hidden=true;
+    if (tab==="history") renderHistory();
+    if (tab==="signals") renderSignals();
   }
-  window.scrollTo(0,0);
+  if (scroll) window.scrollTo(0,0);
 }
 
 function styleColor(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+function chartReadout(candle) {
+  const data=states.chartData;
+  if (!data) return;
+  const chosen=candle ?? data.candles[data.candles.length-1];
+  const at=new Date((chosen.time+data.step)*1000);
+  const stamp=at.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
+  byId("chart-readout").textContent=`Закрытие ${digits.format(chosen.close ?? chosen.value)} USDT · ${stamp} МСК`;
+}
+
 function ensureChart() {
   if (!window.LightweightCharts) return false;
+  const library=window.LightweightCharts;
   if (!chart) {
-    const library = window.LightweightCharts;
-    chart = library.createChart(byId("chart"), {
-      autoSize: true,
-      localization: {timeFormatter: time => clock.format(new Date(time*1000))+" МСК"},
-      timeScale: {timeVisible:true,secondsVisible:false,
-        tickMarkFormatter: time => clock.format(new Date(time*1000))},
-      crosshair: {mode:library.CrosshairMode.Normal}
+    const timeLabel = time => clock.format(new Date(time*1000));
+    const tickLabel = (time,type) => {
+      const [date,hour]=timeLabel(time).split(", ");
+      return type===library.TickMarkType.Time && hour ? hour : date;
+    };
+    chart=library.createChart(byId("chart"),{
+      autoSize:true,
+      localization:{timeFormatter:time=>timeLabel(time)+" МСК"},
+      timeScale:{timeVisible:true,secondsVisible:false,borderVisible:false,
+        tickMarkFormatter:tickLabel},
+      rightPriceScale:{borderVisible:false,scaleMargins:{top:.14,bottom:.12}},
+      crosshair:{mode:library.CrosshairMode.Normal},
+      handleScroll:{vertTouchDrag:false}
     });
-    candleSeries = chart.addSeries(library.CandlestickSeries,{borderVisible:false});
-    markers = library.createSeriesMarkers(candleSeries,[]);
-    chart.subscribeCrosshairMove(event => {
-      const candle = event.seriesData.get(candleSeries);
-      if (candle && typeof event.time === "number") {
-        byId("chart-readout").textContent =
-          `${clock.format(new Date(event.time*1000))} МСК · Закрытие ${digits.format(candle.close)}`;
-      }
+    chart.subscribeCrosshairMove(event=>{
+      const candle=event.seriesData.get(candleSeries);
+      chartReadout(candle && typeof event.time==="number" ? candle : null);
     });
   }
-  const up = styleColor("--up"), down = styleColor("--down");
+  const up=styleColor("--up"), down=styleColor("--down");
   chart.applyOptions({
-    layout: {background:{type:"solid",color:styleColor("--card")},textColor:styleColor("--muted")},
-    grid: {vertLines:{color:styleColor("--line")},horzLines:{color:styleColor("--line")}}
+    layout:{background:{type:"solid",color:styleColor("--card")},textColor:styleColor("--muted"),fontSize:11},
+    grid:{vertLines:{visible:false},horzLines:{color:styleColor("--line"),style:library.LineStyle.Dashed}}
   });
-  candleSeries.applyOptions({upColor:up,downColor:down,wickUpColor:up,wickDownColor:down});
+  if (states.seriesType!==states.type) {
+    if (candleSeries) {
+      markers.detach();
+      chart.removeSeries(candleSeries);
+    }
+    states.seriesType=states.type;
+    priceLines=[];
+    candleSeries=chart.addSeries(states.type==="bars" ? library.CandlestickSeries : library.AreaSeries);
+    markers=library.createSeriesMarkers(candleSeries,[]);
+  }
+  candleSeries.applyOptions(states.type==="bars" ?
+    {upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false} :
+    {lineColor:styleColor("--accent-fill"),lineWidth:2,topColor:styleColor("--line-fill"),
+      bottomColor:"rgba(126,100,255,0)",crosshairMarkerRadius:4});
   return true;
+}
+
+function drawChart(reset=true) {
+  if (!states.chartData || !ensureChart()) return;
+  const {candles,selection,step,precision}=states.chartData;
+  priceLines.forEach(line=>candleSeries.removePriceLine(line));
+  priceLines=[];
+  candleSeries.applyOptions({priceFormat:{type:"price",precision,minMove:10**-precision}});
+  candleSeries.setData(states.type==="bars" ? candles : candles.map(c=>({time:c.time,value:c.close,close:c.close})));
+  setLevels(candles,selection,step);
+  if (reset) {
+    const end=candles.length-1;
+    const count=Math.max(36,Math.min(68,Math.floor(byId("chart").clientWidth/7)));
+    chart.timeScale().setVisibleLogicalRange({from:Math.max(-1,end-count),to:end+3});
+  }
+  chartReadout(null);
 }
 
 function setLevels(candles, selection, step) {
@@ -764,11 +1175,11 @@ function renderProgress(selection, price, note) {
   panel.hidden = selection?.entry == null || (alpha?.stop == null && (selection.tp == null || selection.sl == null));
   if (panel.hidden) return;
   const entries = alpha ? [
-    ["Entry",selection.entry,"Отсчёт"],
+    ["Отсчёт",selection.entry,"USDT"],
     ["SL",alpha.stop,"Альфа 10%"],
     ["Альфа",alpha.exit,alphaLabel(alpha)]
   ] : [
-    ["Entry",selection.entry,"0% · отсчёт"],
+    ["Отсчёт",selection.entry,"0% · старт"],
     ...[["TP",selection.tp],["SL",selection.sl]].map(([label,level]) => {
       const progress = price == null ? null : Math.min(100,Math.max(0,
         Math.floor(100*(price-selection.entry)/(level-selection.entry) + 1e-9)));
@@ -813,51 +1224,59 @@ async function refreshMark(selection) {
 async function loadChart(selection) {
   states.chartRequest?.abort();
   stopMark();
-  states.markRequest = null;
-  const exit = selection?.exit ?? null;
-  renderProgress(selection,exit,exit == null ? "Ожидаем минутную цену…" : "Движение на момент проверки.");
-  if ((selection?.alpha?.stop != null || (selection?.tp != null && selection.sl != null)) && exit == null) {
-    states.markTimer = setInterval(() => refreshMark(selection),60_000);
+  states.markRequest=null;
+  states.chartData=null;
+  const exit=selection?.exit ?? null;
+  renderProgress(selection,exit,exit==null ? "Ожидаем минутную цену…" : "Движение на момент проверки.");
+  if ((selection?.alpha?.stop!=null || (selection?.tp!=null && selection.sl!=null)) && exit==null) {
+    states.markTimer=setInterval(()=>refreshMark(selection),60_000);
     refreshMark(selection);
   }
-  const controller = new AbortController();
-  states.chartRequest = controller;
-  const status = byId("chart-status");
-  byId("chart-readout").textContent = "";
+  const controller=new AbortController();
+  states.chartRequest=controller;
+  const status=byId("chart-status");
+  byId("chart-readout").textContent=byId("chart-change").textContent="";
+  byId("chart-price").textContent="—";
   if (!ensureChart()) {
-    status.textContent = "Библиотека графиков недоступна.";
+    status.textContent="Библиотека графиков недоступна.";
     return;
   }
-  priceLines.forEach(line => candleSeries.removePriceLine(line));
-  priceLines = [];
+  priceLines.forEach(line=>candleSeries.removePriceLine(line));
+  priceLines=[];
   candleSeries.setData([]);
   markers.setMarkers([]);
-  status.textContent = "Загружаем свечи…";
-  const step = {"1h":3600,"4h":14400,"1d":86400}[states.interval];
-  const query = {asset:selection?.asset ?? states.asset,interval:states.interval};
-  if (selection?.exit != null && selection.end_ts) {
-    const historicalEnd = selection.end_ts+step*4;
-    if (historicalEnd < Math.floor(Date.now()/1000)-60) query.end = historicalEnd;
+  status.textContent="Загружаем свечи…";
+  const step={"1h":3600,"4h":14400,"1d":86400}[states.interval];
+  const query={asset:selection?.asset ?? states.homeAsset ?? states.asset,interval:states.interval};
+  if (selection?.exit!=null && selection.end_ts) {
+    const historicalEnd=selection.end_ts+step*4;
+    if (historicalEnd<Math.floor(Date.now()/1000)-60) query.end=historicalEnd;
   }
-  const precision = query.asset === "LUNC" ? 8 : 4;
-  candleSeries.applyOptions({priceFormat:{type:"price",precision,minMove:10**-precision}});
+  const precision=query.asset==="LUNC" ? 8 : 4;
   try {
-    const data = await api("/api/chart", query, controller.signal);
+    const data=await api("/api/chart",query,controller.signal);
     if (!data || controller.signal.aborted) return;
     if (!data.candles.length) {
-      status.textContent = "За этот период свечей нет.";
+      status.textContent="За этот период свечей нет.";
       return;
     }
-    candleSeries.setData(data.candles);
-    setLevels(data.candles,selection,step);
-    const end = data.candles.length-1;
-    chart.timeScale().setVisibleLogicalRange({from:Math.max(-1,end-52),to:end+4});
-    status.textContent = "";
-    byId("chart-readout").textContent = `Закрытие ${digits.format(data.candles[end].close)} USDT · МСК`;
+    const candles=data.candles;
+    states.chartData={candles,selection,step,precision};
+    status.textContent="";
+    const last=candles[candles.length-1];
+    const yesterday=candles.find(c=>c.time===last.time-86400);
+    byId("chart-price").replaceChildren(digits.format(last.close),node("small"," USDT"));
+    if (yesterday) {
+      const delta=100*(last.close/yesterday.close-1);
+      const change=byId("chart-change");
+      change.textContent=percentage.format(delta)+"% за 24 ч";
+      change.title="Изменение цены между закрытиями свечей за сутки";
+      change.className=resultClass(delta);
+    }
+    drawChart();
   } catch (error) {
     if (controller.signal.aborted) return;
-    status.textContent = error.status === 404
-      ? "Для свечей обнови miniapp.py на ноутбуке и перезапусти START_MINIAPP.cmd."
+    status.textContent=error.status===404 ? "Для свечей обнови сервер Mini App на компьютере."
       : "Свечи пока недоступны. Прогнозы по-прежнему можно смотреть.";
   }
 }
@@ -867,76 +1286,107 @@ async function refresh() {
     viewGate("Сервер прогнозов ещё не подключён.");
     return;
   }
-  byId("refresh").disabled = true;
+  byId("retry").disabled=byId("refresh").disabled=true;
+  const initial=!states.data;
   try {
-    const data = await api("/api/overview");
+    const data=await api("/api/overview");
     if (!data) return;
-    data.forecasts = data.forecasts.map(row => ({...row,cohort:"live"}));
-    data.historical_forecasts ??= [];
-    states.data = data;
+    data.forecasts=data.forecasts.map(row=>({...row,cohort:"live"}));
+    data.historical_forecasts=data.can_view_history===false ? [] : data.historical_forecasts ?? [];
+    data.active_model ||= "RRTP 0.1";
+    states.data=data;
     showManualPreview(data.manual_preview);
     showAlpha(data);
-    byId("active-model").textContent = "Модель — " + (data.active_model || "RRTP 0.1");
-    byId("history-filter").hidden = data.can_view_history === false;
-    byId("access-title").textContent = data.can_view_history === false
-      ? "Доступ участника" : "Доступ владельца";
-    byId("analysis").textContent = data.last_analysis
-      ? `Последний анализ — ${data.last_analysis}` : "Первый анализ ещё не завершён.";
-    const active = data.forecasts.filter(row => row.signed === null);
-    const current = data.forecasts.filter(row => modelName(row) === data.active_model);
-    const settled = current.filter(row => row.signed != null);
-    byId("live-stats").replaceChildren(metric("Активных",current.length-settled.length),
-      metric("Проверено",settled.length),metric("Верно",settled.filter(row => row.signed > 0).length));
-    populate("active-list",active,"Новых сигналов пока нет.");
-    populate("signal-list",data.forecasts.slice(0,10),"Прогнозов ещё не было.");
+    showStats(data);
+    showActive(data.forecasts.filter(f=>f.signed==null));
+    byId("history-filter").hidden=data.can_view_history===false;
+    byId("access-title").textContent=data.can_view_history===false ? "Доступ участника" : "Доступ владельца";
+    populate("recent-list",data.forecasts.slice(0,3),"Сигналов пока нет.");
+    if (!data.manual_preview) states.preview=false;
     if (states.selected) {
-      const {cohort,number} = states.selected;
-      states.selected = [...data.forecasts,...data.historical_forecasts]
-        .find(row => row.cohort === cohort && row.number === number) ?? null;
+      const {cohort,number}=states.selected;
+      states.selected=[...data.forecasts,...data.historical_forecasts]
+        .find(row=>row.cohort===cohort && row.number===number) ?? null;
     }
-    byId("notice").hidden = true;
-    byId("workspace").hidden = false;
-    byId("refresh").hidden = false;
-    selectTab(states.tab);
+    byId("gate").hidden=true;
+    byId("workspace").hidden=byId("refresh").hidden=false;
+    selectTab(states.tab,true,initial);
   } catch {
-    viewGate("Не удалось получить прогнозы. Открой Mini App заново, когда сервер будет доступен.");
+    viewGate("Не удалось получить прогнозы. Проверь подключение и повтори запрос.",true);
   } finally {
-    byId("refresh").disabled = false;
+    byId("retry").disabled=byId("refresh").disabled=false;
   }
 }
 
+function pressed(attribute,value) {
+  document.querySelectorAll("["+attribute+"]").forEach(el=>
+    el.setAttribute("aria-pressed",String(el.getAttribute(attribute)===value)));
+}
+
+function bindGroup(key,change) {
+  const attr="data-"+key;
+  document.querySelectorAll("["+attr+"]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const value=button.getAttribute(attr);
+      pressed(attr,value);
+      change(value);
+    });
+  });
+}
+
+function applyTheme(mode) {
+  states.theme=mode;
+  const scheme=app?.colorScheme ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light":"dark");
+  const theme=mode==="auto" ? scheme : mode;
+  document.documentElement.dataset.theme=theme;
+  pressed("data-theme-mode",mode);
+  byId("theme").setAttribute("aria-label",theme==="light" ? "Включить тёмную тему" : "Включить светлую тему");
+  if (app?.initData && app.isVersionAtLeast?.("6.9")) {
+    app.setHeaderColor(styleColor("--bg"));
+    app.setBackgroundColor(styleColor("--bg"));
+  }
+  if (chart && !byId("chart-card").hidden && states.data) drawChart(false);
+}
+
+function setTheme(mode) {
+  try { localStorage.setItem("cf-theme",mode); } catch {}
+  applyTheme(mode);
+}
+let initialTheme="auto";
+try {
+  const saved=localStorage.getItem("cf-theme");
+  if (["dark","light"].includes(saved)) initialTheme=saved;
+} catch {}
+applyTheme(initialTheme);
+bindGroup("theme-mode",setTheme);
+byId("theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark" ? "light":"dark"));
+
 if (app?.initData) {
-  const applyTheme = () => {
-    document.documentElement.dataset.theme = app.colorScheme === "light" ? "light" : "dark";
-    if (chart && (states.tab === "home" || states.tab === "signals")) ensureChart();
-  };
-  applyTheme();
-  app.onEvent?.("themeChanged",applyTheme);
+  app.onEvent?.("themeChanged",()=>{ if (states.theme==="auto") applyTheme("auto"); });
   app.ready();
-  byId("notice").textContent = "Проверяем доступ…";
+  byId("gate-title").textContent="Проверяем доступ";
+  byId("notice").textContent="Загружаем прогнозы…";
+  byId("how").hidden=true;
   byId("refresh").addEventListener("click",refresh);
-  document.querySelectorAll("[data-tab]").forEach(button => {
-    button.addEventListener("click",() => selectTab(button.dataset.tab));
+  byId("retry").addEventListener("click",refresh);
+  byId("back").addEventListener("click",backToList);
+  if (app.isVersionAtLeast?.("6.1")) app.BackButton?.onClick(backToList);
+  byId("to-signals").addEventListener("click",()=>{
+    states.status="all";
+    pressed("data-status","all");
+    selectTab("signals",false);
   });
-  document.querySelectorAll("[data-filter]").forEach(button => {
-    button.addEventListener("click",() => {
-      states.filter = button.dataset.filter;
-      document.querySelectorAll("[data-filter]").forEach(el =>
-        el.setAttribute("aria-pressed",String(el === button)));
-      renderHistory();
-    });
+  byId("to-history").addEventListener("click",()=>selectTab("history",false));
+  document.querySelectorAll("[data-tab]").forEach(button=>{
+    button.addEventListener("click",()=>selectTab(button.dataset.tab,false));
   });
-  document.querySelectorAll("[data-interval]").forEach(button => {
-    button.addEventListener("click",() => {
-      states.interval = button.dataset.interval;
-      document.querySelectorAll("[data-interval]").forEach(el =>
-        el.setAttribute("aria-pressed",String(el === button)));
-      loadChart(chartSelection());
-    });
-  });
-  byId("asset").addEventListener("change",event => {
-    states.asset = event.target.value;
-    if (states.tab === "home") states.homeAsset = states.asset;
+  bindGroup("filter",value=>{ states.filter=value; renderHistory(); });
+  bindGroup("status",value=>{ states.status=value; renderSignals(); });
+  bindGroup("interval",value=>{ states.interval=value; loadChart(chartSelection()); });
+  bindGroup("type",value=>{ states.type=value; drawChart(false); });
+  byId("asset").addEventListener("change",event=>{
+    states.preview=false;
+    states.homeAsset=event.target.value;
     showChart();
   });
   refresh();
@@ -945,95 +1395,231 @@ if (app?.initData) {
 </script>
 </head>
 <body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 36 36">
+      <path fill="#927bff" d="M1 22 13 3h10L11 22zM12 33l12-19h10L22 33z"/>
+      <path fill="#c6baff" d="m1 22 7 11h10l-7-11zM18 3l7 11h10L28 3z"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M4.6 9a8 8 0 0 1 14.8 0M19.4 15a8 8 0 0 1-14.8 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.3a2 2 0 0 1 .8-1.6l7-5.3a2 2 0 0 1 2.4 0l7 5.3a2 2 0 0 1 .8 1.6v8.4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 16.8h6"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4.5L10 3l4 18 3.5-9H22"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5v5h5M3.3 10a9 9 0 1 1 1 6M12 7v5l3 2"/></symbol>
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.2"/><path d="M4.5 21c0-4.1 3-6.2 7.5-6.2s7.5 2.1 7.5 6.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><rect x="4" y="9" width="5" height="9" rx="1"/><rect x="15" y="6" width="5" height="9" rx="1"/><path d="M6.5 4v5m0 9v3m11-18v3m0 9v5"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="m2 17 6-8 5 5 9-10"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m8.5 11 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-telegram" viewBox="0 0 24 24"><path d="m3 11 17-7-3 16-6-5 5-6-8 5-5-2Z"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 290 222">
+      <defs>
+        <radialGradient id="halo"><stop stop-color="#aa93ff"/><stop offset=".48" stop-color="#7a56ff" stop-opacity=".85"/><stop offset="1" stop-color="#5a34ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="globe" cx=".28" cy=".21" r=".8">
+          <stop stop-color="#faf5ff"/><stop offset=".23" stop-color="#d8caff"/><stop offset=".5" stop-color="#967bff"/><stop offset=".81" stop-color="#6235ee"/><stop offset="1" stop-color="#271464"/>
+        </radialGradient>
+        <radialGradient id="night" cx=".82" cy=".8" r=".9">
+          <stop stop-color="#110b32"/><stop offset=".49" stop-color="#271156" stop-opacity=".96"/><stop offset=".86" stop-color="#5933b7" stop-opacity=".58"/><stop offset="1" stop-color="#7d54ff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="shine"><stop stop-color="#795bff" stop-opacity="0"/><stop offset=".45" stop-color="#e6daff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#7451fa" stop-opacity=".2"/></linearGradient>
+        <clipPath id="sphere"><circle cx="156" cy="112" r="64"/></clipPath>
+      </defs>
+      <ellipse cx="145" cy="100" rx="141" ry="130" fill="url(#halo)"/>
+      <g transform="rotate(-27 156 112)" fill="none">
+        <g stroke="#c6b5ff" stroke-width=".75" opacity=".4">
+          <ellipse cx="156" cy="112" rx="160" ry="55"/>
+          <ellipse cx="156" cy="112" rx="132" ry="38"/>
+          <ellipse cx="156" cy="112" rx="99" ry="29"/>
+        </g>
+        <circle cx="156" cy="112" r="64" fill="url(#globe)" stroke="#d5c6ff"/>
+        <g clip-path="url(#sphere)" stroke="#efe7ff" stroke-width=".65" opacity=".36" transform="rotate(10 156 112)">
+          <ellipse cx="156" cy="112" rx="12" ry="64"/>
+          <ellipse cx="156" cy="112" rx="28" ry="64"/>
+          <ellipse cx="156" cy="112" rx="42" ry="64"/>
+          <ellipse cx="156" cy="112" rx="53" ry="64"/>
+          <ellipse cx="156" cy="112" rx="60" ry="64"/>
+          <ellipse cx="156" cy="112" rx="63" ry="64"/>
+          <ellipse cx="156" cy="52" rx="22.27" ry="6.01"/>
+          <ellipse cx="156" cy="64" rx="42.33" ry="11.43"/>
+          <ellipse cx="156" cy="76" rx="52.92" ry="14.29"/>
+          <ellipse cx="156" cy="88" rx="59.33" ry="16.02"/>
+          <ellipse cx="156" cy="100" rx="62.86" ry="16.97"/>
+          <ellipse cx="156" cy="112" rx="64.00" ry="17.28"/>
+          <ellipse cx="156" cy="124" rx="62.86" ry="16.97"/>
+          <ellipse cx="156" cy="136" rx="59.33" ry="16.02"/>
+          <ellipse cx="156" cy="148" rx="52.92" ry="14.29"/>
+          <ellipse cx="156" cy="160" rx="42.33" ry="11.43"/>
+          <ellipse cx="156" cy="172" rx="22.27" ry="6.01"/>
+        </g>
+        <circle cx="156" cy="112" r="64" fill="url(#night)"/>
+        <path d="M24 112a132 38 0 0 0 264 0" stroke="url(#shine)" stroke-width="1.25"/>
+        <path d="M52 112a104 31 0 0 0 208 0" stroke="url(#shine)" stroke-width="10" opacity=".2"/>
+        <path d="M57 112a99 29 0 0 0 198 0" stroke="url(#shine)" stroke-width="1.2"/>
+        <path d="M48 112a108 33 0 0 0 216 0" stroke="url(#shine)" stroke-width="2.25"/>
+        <path d="M-4 112a160 55 0 0 0 320 0" stroke="url(#shine)" stroke-width=".8" opacity=".6"/>
+        <circle cx="230" cy="144" r="6.8" fill="url(#globe)"/>
+        <circle cx="61" cy="86" r="3" fill="#fff"/><circle cx="78" cy="160" r="2" fill="#e1d9ff"/>
+      </g>
+      <g fill="#e9e2ff">
+        <path d="m219 22 1.4 5.6L226 29l-5.6 1.4L219 36l-1.4-5.6L212 29l5.6-1.4Z"/>
+        <path d="m91 166 1.3 4.7L97 172l-4.7 1.3L91 178l-1.3-4.7L85 172l4.7-1.3Z"/>
+        <circle cx="75" cy="81" r="1.5"/><circle cx="122" cy="31" r="1.2"/><circle cx="230" cy="148" r="1.3"/>
+        <circle cx="244" cy="86" r="1"/><circle cx="174" cy="192" r="1.2"/><circle cx="58" cy="136" r=".8"/>
+      </g>
+    </symbol>
+  </svg>
   <main class="shell">
     <header class="masthead">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">CF</span><strong>CryptoFuture</strong></div>
-      <button id="refresh" class="button subtle" type="button" hidden>Обновить</button>
+      <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg>CryptoFuture</div>
+      <div class="tools">
+        <button id="theme" class="icon-btn" type="button" aria-label="Сменить тему">
+          <svg class="ico sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="ico moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <button id="refresh" class="icon-btn" type="button" aria-label="Обновить данные" hidden><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
     </header>
-    <p id="notice" class="gate" role="status">Открой Mini App в Telegram, чтобы посмотреть прогнозы.</p>
+    <section id="gate" class="gate">
+      <svg class="planet" aria-hidden="true"><use href="#i-orbit"/></svg>
+      <div class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram Mini App</div>
+      <h1 id="gate-title">Прогнозы на 24 часа</h1>
+      <p id="notice" role="status">Открой CryptoFuture в Telegram, чтобы увидеть сигналы, графики и историю прогнозов.</p>
+      <button id="retry" class="primary" type="button" hidden>Повторить запрос</button>
+      <details id="how">
+        <summary>Как открыть Mini App<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></summary>
+        <p>Открой чат с ботом CryptoFuture в Telegram, отправь <code>/start</code> и нажми кнопку запуска приложения. Доступ есть у приглашённых участников.</p>
+      </details>
+    </section>
     <div id="workspace" hidden>
-      <section id="home" class="screen" aria-labelledby="home-title">
-        <h1 id="home-title" tabindex="-1">Обзор рынка</h1>
-        <p id="active-model" class="model-name"></p>
-        <p id="analysis" class="muted"></p>
-        <div class="metrics" id="live-stats"></div>
-        <article class="card" id="manual-preview" hidden aria-labelledby="manual-title">
-          <h2 id="manual-title">Тестовый прогноз</h2>
-          <div id="manual-content"></div>
-        </article>
-        <article class="card spotlight">
-          <h2 id="active-title">Активные прогнозы</h2>
-          <div id="active-list"></div>
-        </article>
-        <div id="home-chart"></div>
+      <section id="home" class="screen" aria-label="Обзор">
+        <div class="overview-left">
+          <div class="signal-area">
+            <h1 class="sr">Обзор рынка</h1>
+            <div id="active-list"></div>
+            <p id="analysis" class="caption"></p>
+            <article class="card" id="manual-preview" hidden aria-labelledby="manual-title">
+              <h2 id="manual-title">Тестовый прогноз</h2>
+              <div id="manual-content"></div>
+            </article>
+          </div>
+          <div class="insights">
+            <article class="card stats-area">
+              <div class="row"><h2>Точность модели</h2><button class="link" id="to-history" type="button">История<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+              <p id="active-model" class="model-name"></p>
+              <div id="live-stats"></div>
+            </article>
+            <div id="alpha-slot"></div>
+          </div>
+        </div>
+        <div class="overview-right">
+          <div id="home-chart"></div>
+          <div class="recent">
+            <div class="row"><h2>Последние сигналы</h2><button class="link" id="to-signals" type="button">Все<svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+            <div id="recent-list" class="list"></div>
+          </div>
+        </div>
       </section>
       <section id="signals" class="screen" hidden aria-labelledby="signals-title">
-        <h1 id="signals-title" tabindex="-1">Сигналы</h1>
-        <div id="signal-detail"></div>
-        <div id="signal-chart"></div>
-        <h2>Последние прогнозы бота</h2>
-        <div id="signal-list" class="list"></div>
+        <div class="page-title"><button id="back" class="icon-btn" type="button" aria-label="Назад" hidden><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button><h1 id="signals-title">Сигналы</h1></div>
+        <div id="signal-browser">
+          <div class="segmented" id="status-filter" aria-label="Статус сигнала">
+            <button type="button" data-status="all" aria-pressed="true">Все</button>
+            <button type="button" data-status="active" aria-pressed="false">Активные</button>
+            <button type="button" data-status="closed" aria-pressed="false">Завершённые</button>
+          </div>
+          <div id="signal-list" class="list"></div>
+        </div>
+        <div class="detail-layout"><div id="signal-detail"></div><div id="signal-chart"></div></div>
       </section>
       <section id="history" class="screen" hidden aria-labelledby="history-title">
-        <h1 id="history-title" tabindex="-1">История и аналитика</h1>
+        <div class="page-title"><h1 id="history-title">История</h1></div>
         <div id="history-filter" class="segmented" aria-label="Выбор истории">
           <button type="button" data-filter="all" aria-pressed="true">Все</button>
-          <button type="button" data-filter="live" aria-pressed="false">Live</button>
+          <button type="button" data-filter="live" aria-pressed="false">Публикации</button>
           <button type="button" data-filter="history" aria-pressed="false">Ретротест</button>
         </div>
-        <div id="history-summary" class="history-metrics"></div>
-        <article class="card">
-          <h2>Движение по месяцам</h2>
-          <p id="month-caption" class="muted"></p>
-          <div id="months"></div>
-        </article>
-        <h2>Прогнозы</h2>
-        <div id="history-list" class="list"></div>
+        <div class="history-layout">
+          <div>
+            <div id="history-summary" class="history-metrics"></div>
+            <article class="card month-card">
+              <h2>По месяцам</h2>
+              <p id="month-caption" class="muted"></p>
+              <div id="months"></div>
+            </article>
+          </div>
+          <div><h2 class="section-title">Прогнозы</h2><div id="history-list" class="list"></div></div>
+        </div>
       </section>
       <section id="profile" class="screen" hidden aria-labelledby="profile-title">
-        <h1 id="profile-title" tabindex="-1">Профиль</h1>
-        <article class="card">
-          <h2 id="access-title">Доступ владельца</h2>
-          <p class="muted">Аккаунт подтверждён через Telegram.</p>
-        </article>
-        <article class="card">
-          <h2>Уведомления</h2>
-          <p class="muted">Включить или выключить уведомления можно командой <code>/settings</code> в чате с ботом.</p>
-        </article>
-        <article class="card">
-          <h2>О прогнозах</h2>
-          <p>Результат прогноза проверяется через 24 часа от указанного времени отсчёта.</p>
-          <p class="muted">Здесь показывается движение цены. Сделки бот не выполняет.</p>
-        </article>
+        <div class="page-title"><h1 id="profile-title">Профиль</h1></div>
+        <div class="profile-layout">
+          <article class="card profile-card">
+            <svg class="planet" aria-hidden="true"><use href="#i-orbit"/></svg>
+            <svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>
+            <h2 id="access-title">Доступ владельца</h2>
+            <p>Вход через Telegram</p>
+          </article>
+          <article class="card">
+            <h2>Оформление</h2>
+            <div class="segmented" id="theme-filter" aria-label="Тема">
+              <button type="button" data-theme-mode="auto" aria-pressed="true">Telegram</button>
+              <button type="button" data-theme-mode="dark" aria-pressed="false">Тёмная</button>
+              <button type="button" data-theme-mode="light" aria-pressed="false">Светлая</button>
+            </div>
+          </article>
+          <article class="card help">
+            <h2>Как всё устроено</h2>
+            <details><summary>Когда проверяется сигнал?</summary><p>Бот фиксирует цену отсчёта через пять минут после решения и сравнивает её с ценой через 24 часа. Для LONG верным считается рост, для SHORT — падение. Время указано по Москве.</p></details>
+            <details><summary>Что означает точность?</summary><p>Это доля верных прогнозов среди проверенных. Для каждой модели статистика считается отдельно. Ретротесты собраны в истории.</p></details>
+            <details><summary>Как работает альфа?</summary><p>Stop10 проверяет те же сигналы Wait со стопом 10%. При касании берётся открытие следующей минуты со сделками в течение часа. Итоговый убыток может превысить 10%. Основной прогноз по-прежнему проверяется через сутки.</p></details>
+            <details><summary>Как настроить уведомления?</summary><p>Отправь <code>/settings</code> в чат с ботом. Там можно включить или отключить уведомления.</p></details>
+          </article>
+          <p class="muted">CryptoFuture показывает движение цены и моделирует результаты без комиссий. Бот не исполняет сделки. Прошлые результаты не гарантируют будущую доходность.</p>
+        </div>
       </section>
       <article id="chart-card" class="card chart-card">
-        <div class="chart-heading">
-          <div><h2 id="chart-title">График рынка</h2><p id="chart-subtitle" class="muted">Закрытые свечи Binance Spot</p></div>
-          <select id="asset" aria-label="Монета">
-            <option value="ATOM">ATOM/USDT</option>
-            <option value="APE">APE/USDT</option>
-            <option value="LUNC">LUNC/USDT</option>
-            <option value="RAD">RAD/USDT</option>
-          </select>
+        <div class="row chart-heading">
+          <div class="pair"><span id="asset-mark"></span>
+            <div class="picker">
+              <select id="asset" aria-label="Монета">
+                <option value="ATOM">ATOM/USDT</option>
+                <option value="APE">APE/USDT</option>
+                <option value="LUNC">LUNC/USDT</option>
+                <option value="RAD">RAD/USDT</option>
+              </select>
+              <svg class="ico" aria-hidden="true"><use href="#i-next"/></svg>
+            </div>
+          </div>
+          <div id="chart-types" class="segmented" aria-label="Вид графика">
+            <button type="button" data-type="line" aria-label="Линия" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-line"/></svg></button>
+            <button type="button" data-type="bars" aria-label="Свечи" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg></button>
+          </div>
         </div>
-        <div id="intervals" class="segmented chart-intervals" aria-label="Период свечей">
-          <button type="button" data-interval="1h" aria-pressed="false">1ч</button>
-          <button type="button" data-interval="4h" aria-pressed="true">4ч</button>
-          <button type="button" data-interval="1d" aria-pressed="false">1д</button>
-        </div>
+        <p id="chart-subtitle" class="caption"></p>
+        <div class="quote"><strong id="chart-price">—</strong><span id="chart-change"></span></div>
         <p id="chart-status" class="muted" role="status"></p>
-        <div id="chart" aria-label="Свечной график"></div>
+        <div id="chart" aria-label="График цены в USDT"></div>
+        <div class="chart-toolbar">
+          <div id="intervals" class="segmented chart-intervals" aria-label="Период свечей">
+            <button type="button" data-interval="1h" aria-pressed="false">1ч</button>
+            <button type="button" data-interval="4h" aria-pressed="true">4ч</button>
+            <button type="button" data-interval="1d" aria-pressed="false">1д</button>
+          </div>
+          <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <p id="chart-readout" class="caption"></p>
         <div id="forecast-levels" hidden>
           <div id="level-values" class="level-values"></div>
-          <p id="level-note" class="muted level-note"></p>
+          <p id="level-note" class="caption"></p>
         </div>
-        <div class="chart-foot"><span id="chart-readout" class="muted"></span><a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView</a></div>
       </article>
       <nav class="tabs" aria-label="Навигация">
-        <button type="button" data-tab="home" aria-current="page"><span aria-hidden="true">⌂</span>Главная</button>
-        <button type="button" data-tab="signals"><span aria-hidden="true">↗</span>Сигналы</button>
-        <button type="button" data-tab="history"><span aria-hidden="true">▥</span>История</button>
-        <button type="button" data-tab="profile"><span aria-hidden="true">◎</span>Профиль</button>
+        <button type="button" data-tab="home" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Главная</button>
+        <button type="button" data-tab="signals"><svg class="ico" aria-hidden="true"><use href="#i-pulse"/></svg>Сигналы</button>
+        <button type="button" data-tab="history"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>История</button>
+        <button type="button" data-tab="profile"><svg class="ico" aria-hidden="true"><use href="#i-account"/></svg>Профиль</button>
       </nav>
     </div>
   </main>
