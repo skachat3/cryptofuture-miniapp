@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-dgBE/NV28pD+BQZgnrET+IGIr22pXq4DRspileG5KXY='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-UpOl/YzJYY5Qa/bZPG01dn/8fB81DI3tiMxOAQcK8ko='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -651,8 +651,7 @@ function showManualPreview(value) {
   const chance = node("p", `Оценка Groq — ${value.probability}%`);
   const reference = node("p", `Цена отсчёта — ${digits.format(value.entry)} USDT · ${value.reference_at}`, "muted");
   const deadline = node("p", `Проверка — ${value.end_at}`, "muted");
-  const status = node("p", value.raw ? "Базовый порог пройден. Тест вне очереди Flow + Wait."
-    : "Базовый порог не пройден. Тест вне очереди Flow + Wait.", "muted");
+  const status = node("p","Тестовый прогноз не входит в общую статистику.","muted");
   content.append(pair, modelLabel(value), chance);
   content.append(node("p", value.evaluator || "openai/gpt-oss-120b", "muted"));
   if (value.reason) content.append(node("p",value.reason,"muted"));
@@ -678,11 +677,8 @@ function outcome(entry) {
 }
 
 function alphaLabel(alpha) {
-  const state = {
-    watching:"Наблюдение", triggered:"Стоп достигнут, ждём цену", stopped:"Стоп",
-    expired:"Через сутки", unfilled:"Нет объёма для выхода"
-  }[alpha.state];
-  return alpha.signed == null ? state : state + " · " + outcome(alpha);
+  if (alpha.signed != null) return outcome(alpha);
+  return alpha.state === "unfilled" ? "Нет результата" : "В процессе";
 }
 
 function coin(symbol) {
@@ -737,7 +733,7 @@ function showActive(active) {
   clearInterval(states.progressTimer);
   const entry = active[0];
   const hero = node(entry ? "button":"div","","hero"+(entry ? "" : " idle"));
-  const label = node("span",entry ? "Активный сигнал  ·  №"+entry.number : "Анализ каждые 4 часа","eyebrow");
+  const label = node("span",entry ? "Активный сигнал  ·  №"+entry.number : "Обзор рынка","eyebrow");
   label.prepend(node("span","","dot"));
   const title = node("span","","hero-name");
   if (entry) title.append(pairName(entry),badge(entry.side));
@@ -794,16 +790,16 @@ function showAlpha(data) {
   const paired = closed.filter(f => f.signed != null);
   const wins = closed.filter(f => f.alpha.signed > 0).length;
   const title = node("div","","alpha-title");
-  title.append(icon("shield"),node("h2",data.alpha_model));
-  panel.append(title,node("p","Симуляция со стопом 10% без комиссий.","muted"));
+  title.append(icon("shield"),node("h2","Альфа"));
+  panel.append(title,node("p","Экспериментальная модель · без комиссий.","muted"));
   if (rows.length) {
     const metrics = node("div","","metrics");
     metrics.append(metric("Закрыто",closed.length),metric("В плюсе",wins),
-      metric("По стопу",closed.filter(f => f.alpha.state === "stopped").length));
+      metric("В минусе",closed.filter(f => f.alpha.signed < 0).length));
     panel.append(metrics);
     if (paired.length) {
       panel.append(node("p","В плюсе на одних и тех же сигналах","caption"));
-      for (const [label,correct] of [["Wait",paired.filter(f=>f.signed>0).length],
+      for (const [label,correct] of [["База",paired.filter(f=>f.signed>0).length],
           ["Альфа",paired.filter(f=>f.alpha.signed>0).length]]) {
         const row = node("div","","comparison");
         row.append(node("span",label),track(correct/paired.length),node("strong",correct+" / "+paired.length));
@@ -811,7 +807,7 @@ function showAlpha(data) {
       }
     }
     const unfilled = rows.filter(f => f.alpha.state === "unfilled").length;
-    if (unfilled) panel.append(node("p","Без расчётного выхода — "+unfilled,"muted"));
+    if (unfilled) panel.append(node("p","Без результата — "+unfilled,"muted"));
     const last = rows[0];
     const button = node("button",`№${last.number} · ${last.asset} · ${alphaLabel(last.alpha)}`,"alpha-link");
     button.append(icon("next"));
@@ -819,7 +815,7 @@ function showAlpha(data) {
     button.addEventListener("click",()=>openSignal(last));
     panel.append(button);
   } else {
-    panel.append(node("p","Появится с первым прогнозом Wait.","caption"));
+    panel.append(node("p","Пока нет результатов.","caption"));
   }
   slot.append(panel);
 }
@@ -963,21 +959,14 @@ function detail(entry) {
   }
   box.append(grid);
   if (entry.simulated_usdt!=null) {
-    const name = entry.side==="SHORT" ? "Size90" : "Номинал LONG";
+    const name = "Номинал";
     const change = value==null ? "" : " · "+percentage.format(entry.simulated_usdt*value/100)+" USDT до комиссий";
     box.append(node("p",`${name} · симуляция ${digits.format(entry.simulated_usdt)} USDT${change}`,"position"));
   }
   if (entry.alpha) {
     const a=entry.alpha;
     const alpha=node("section","","detail-alpha");
-    alpha.append(node("h3",a.model),node("strong",alphaLabel(a),resultClass(a.signed)),
-      node("p",a.stop==null ? "Ждём цену отсчёта" : "Стоп 10% · "+digits.format(a.stop)+" USDT"));
-    if (a.trigger_at) alpha.append(node("p","Касание · "+a.trigger_at));
-    if (a.exit!=null) alpha.append(node("p",`Выход · ${digits.format(a.exit)} USDT · ${a.exit_at}`));
-    const explanation=node("details");
-    explanation.append(node("summary","Как считается стоп?"),node("p",
-      "После касания берём открытие первой минуты со сделками в течение часа. Убыток может превысить 10%. Срок основного прогноза — 24 часа."));
-    alpha.append(explanation);
+    alpha.append(node("h3","Альфа"),node("strong",alphaLabel(a),resultClass(a.signed)));
     box.append(alpha);
   }
   return box;
@@ -1135,8 +1124,6 @@ function setLevels(candles, selection, step) {
       [selection.reference_ts,selection.entry,"Entry","belowBar","--entry-level"],
       [null,selection.tp,"TP",null,"--up"],
       [null,selection.sl,"SL",null,"--down"],
-      [null,selection.alpha?.stop,"Альфа SL",null,"--down"],
-      [selection.alpha?.exit_ts,selection.alpha?.state === "stopped" ? selection.alpha.exit : null,"Альфа","aboveBar","--accent"],
       [selection.end_ts,planned ? null : selection.exit,"Итог","aboveBar","--muted"]
     ]) {
       if (price == null) continue;
@@ -1172,12 +1159,12 @@ function stopMark() {
 function renderProgress(selection, price, note) {
   const panel = byId("forecast-levels");
   const alpha = selection?.alpha;
-  panel.hidden = selection?.entry == null || (alpha?.stop == null && (selection.tp == null || selection.sl == null));
+  panel.hidden = selection?.entry == null || (!alpha && (selection.tp == null || selection.sl == null));
   if (panel.hidden) return;
   const entries = alpha ? [
     ["Отсчёт",selection.entry,"USDT"],
-    ["SL",alpha.stop,"Альфа 10%"],
-    ["Альфа",alpha.exit,alphaLabel(alpha)]
+    ["Итог",selection.exit,"Через 24 ч"],
+    ["Альфа",null,alphaLabel(alpha)]
   ] : [
     ["Отсчёт",selection.entry,"0% · старт"],
     ...[["TP",selection.tp],["SL",selection.sl]].map(([label,level]) => {
@@ -1228,7 +1215,7 @@ async function loadChart(selection) {
   states.chartData=null;
   const exit=selection?.exit ?? null;
   renderProgress(selection,exit,exit==null ? "Ожидаем минутную цену…" : "Движение на момент проверки.");
-  if ((selection?.alpha?.stop!=null || (selection?.tp!=null && selection.sl!=null)) && exit==null) {
+  if ((selection?.alpha!=null || (selection?.tp!=null && selection.sl!=null)) && exit==null) {
     states.markTimer=setInterval(()=>refreshMark(selection),60_000);
     refreshMark(selection);
   }
@@ -1571,9 +1558,8 @@ if (app?.initData) {
           </article>
           <article class="card help">
             <h2>Как всё устроено</h2>
-            <details><summary>Когда проверяется сигнал?</summary><p>Бот фиксирует цену отсчёта через пять минут после решения и сравнивает её с ценой через 24 часа. Для LONG верным считается рост, для SHORT — падение. Время указано по Москве.</p></details>
+            <details><summary>Когда проверяется сигнал?</summary><p>Результат появляется через 24 часа от времени отсчёта. Для LONG верным считается рост, для SHORT — падение. Время указано по Москве.</p></details>
             <details><summary>Что означает точность?</summary><p>Это доля верных прогнозов среди проверенных. Для каждой модели статистика считается отдельно. Ретротесты собраны в истории.</p></details>
-            <details><summary>Как работает альфа?</summary><p>Stop10 проверяет те же сигналы Wait со стопом 10%. При касании берётся открытие следующей минуты со сделками в течение часа. Итоговый убыток может превысить 10%. Основной прогноз по-прежнему проверяется через сутки.</p></details>
             <details><summary>Как настроить уведомления?</summary><p>Отправь <code>/settings</code> в чат с ботом. Там можно включить или отключить уведомления.</p></details>
           </article>
           <p class="muted">CryptoFuture показывает движение цены и моделирует результаты без комиссий. Бот не исполняет сделки. Прошлые результаты не гарантируют будущую доходность.</p>
