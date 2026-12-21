@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-1OTZDXs3AhJorr2BJVmfuTm0hQEaQ+aAOoPQbxjEKW0='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-9kOQUP8pVo8kiYYwgwNYPrACGo/CKJuCm/hJ3a6xSTg='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -164,6 +164,8 @@ code {font:inherit;font-weight:600;color:var(--accent)}
 .fill {display:block;border-radius:inherit;height:100%;background:var(--accent-fill)}
 .stats-area .track,.stat-line .track {margin-top:14px}
 #live-stats .caption {margin-top:10px}
+#documents a {display:block;padding:12px 0;color:var(--accent);font-size:14px;text-decoration:none}
+#documents a+a {border-top:1px solid var(--line);padding-bottom:0}
 .rating-note {display:block;margin-top:4px;color:var(--accent);font-size:13px;font-weight:550}
 .hero .rating-note {color:#f4f0ff;text-shadow:0 1px 5px #271862}
 .forecast .rating-note {margin:0;font-size:12px}
@@ -586,6 +588,7 @@ function viewGate(message, retry = false) {
   clearInterval(states.progressTimer);
   stopMark();
   states.data = states.selected = states.chartData = states.homeAsset = null;
+  byId("documents")?.remove();
   states.preview = false;
   states.tab = "home";
   states.previous = null;
@@ -640,7 +643,7 @@ function sideClass(side) {
 }
 
 function modelName(entry) {
-  return entry.model || "RRTP 0.1";
+  return entry.model || "CryptoFuture Classic";
 }
 
 const highLabel = "Повышенная оценка";
@@ -651,6 +654,26 @@ function showRating(container,entry) {
 
 function modelLabel(entry) {
   return node("p", "Модель — " + modelName(entry), "model-name");
+}
+
+function showDocuments(links) {
+  byId("documents")?.remove();
+  if (!links) return;
+  const panel = node("article","","card");
+  panel.id = "documents";
+  panel.append(node("h2","Документы"));
+  for (const [key,label] of [["terms","Условия использования"],["privacy","Политика конфиденциальности"]]) {
+    const link = node("a",label);
+    try {
+      const url = new URL(links[key]);
+      if (url.protocol!=="https:" || url.username || url.password) continue;
+      link.href=url.href;
+    } catch { continue; }
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    panel.append(link);
+  }
+  if (panel.childElementCount>1) document.querySelector(".profile-layout .help").before(panel);
 }
 
 function showManualPreview(value) {
@@ -815,7 +838,7 @@ function showAlpha(data) {
   const paired = closed.filter(f => f.signed != null);
   const wins = closed.filter(f => f.alpha.signed > 0).length;
   const title = node("div","","alpha-title");
-  title.append(icon("shield"),node("h2","Альфа"));
+  title.append(icon("shield"),node("h2","CryptoFuture Alpha"));
   panel.append(title,node("p","Экспериментальная модель · без комиссий.","muted"));
   if (rows.length) {
     const metrics = node("div","","metrics");
@@ -1308,14 +1331,15 @@ async function refresh() {
     if (!data) return;
     data.forecasts=data.forecasts.map(row=>({...row,cohort:"live"}));
     data.historical_forecasts=data.can_view_history===false ? [] : data.historical_forecasts ?? [];
-    data.active_model ||= "RRTP 0.1";
+    data.active_model ||= "CryptoFuture Classic";
     states.data=data;
-    showManualPreview(data.manual_preview);
+    showDocuments(data.documents);
+    showManualPreview(data.can_view_history===false ? null : data.manual_preview);
     showAlpha(data);
     showStats(data);
     showActive(data.forecasts.filter(f=>f.signed==null));
     byId("history-filter").hidden=data.can_view_history===false;
-    byId("access-title").textContent=data.can_view_history===false ? "Доступ участника" : "Доступ владельца";
+    byId("access-title").textContent=data.role==="tester" ? "Доступ тестера" : data.can_view_history===false ? "Доступ участника" : "Доступ владельца";
     populate("recent-list",data.forecasts.slice(0,3),"Сигналов пока нет.");
     if (!data.manual_preview) states.preview=false;
     if (states.selected) {
