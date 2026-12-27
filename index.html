@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-9kOQUP8pVo8kiYYwgwNYPrACGo/CKJuCm/hJ3a6xSTg='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-2OYwVozdVOdLb/k8/0lbA0/DhdYIqJpJftLhUax1hgg=' 'sha256-WncTqeT7ivWwLkDHfOn5IxHYUGBEdK0qka71ebqGGBI='; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="cryptofuture-api" content="https://patronize-tartness-thrive.ngrok-free.dev">
   <title>CryptoFuture</title>
   <style>
@@ -324,6 +324,18 @@ summary::-webkit-details-marker {display:none}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}
 }
+.test-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start;gap:var(--gap);margin-top:var(--gap)}
+#tests #manual-preview {margin:0}
+.rb-head {margin-top:16px;border-top:1px solid var(--line);padding-top:13px}
+.rb-panel .comparison {grid-template-columns:85px 1fr 68px}
+.rb-panel .comparison .fill {background:var(--accent-fill)}
+.rb-panel .comparison+.comparison .fill {background:var(--muted)}
+.rb-panel .alpha-link small {display:block}
+.rb-panel .alpha-link strong {margin-left:auto}
+.rb-panel>p.caption {margin-top:14px}
+.tabs.with-tests {grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:390px){.tabs.with-tests button {font-size:11px}}
+@media(min-width:850px) and (max-width:1050px){.tabs.with-tests button {font-size:13px;gap:4px;padding:10px 6px}}
 </style>
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
   <!--
@@ -594,7 +606,7 @@ function viewGate(message, retry = false) {
   states.previous = null;
   telegramBack(false);
   ["active-list","recent-list","history-list","signal-list","signal-detail","months","history-summary",
-    "live-stats","manual-content","alpha-slot"].forEach(id => byId(id).replaceChildren());
+    "live-stats","manual-content","alpha-slot","rebeta-slot"].forEach(id => byId(id).replaceChildren());
   if (candleSeries) candleSeries.setData([]);
   byId("workspace").hidden = byId("refresh").hidden = true;
   byId("gate").hidden = false;
@@ -700,7 +712,7 @@ function showManualPreview(value) {
   show.addEventListener("click",()=>{
     states.preview=true;
     states.homeAsset=value.asset;
-    showChart();
+    selectTab("home",false);
     byId("home-chart").scrollIntoView({block:"start"});
   });
   content.append(deadline,status,show);
@@ -826,6 +838,66 @@ function showStats(data) {
   byId("live-stats").append(breakdown);
 }
 
+function showTests(data) {
+  const owner = data.role === "owner";
+  const allowed = owner || data.role === "tester";
+  const tab = document.querySelector('[data-tab="tests"]');
+  tab.hidden = !allowed || !(owner || data.alpha_model);
+  tab.parentElement.classList.toggle("with-tests", !tab.hidden);
+  if (tab.hidden && states.tab === "tests") states.tab = "home";
+  showAlpha(allowed ? data : {});
+  showManualPreview(owner ? data.manual_preview : null);
+  if (owner && !data.manual_preview) {
+    byId("manual-preview").hidden = false;
+    byId("manual-content").append(node("p","Сейчас нет активного теста. Отправьте /force в личном чате с ботом.","muted"));
+  }
+  const slot = byId("rebeta-slot");
+  slot.replaceChildren();
+  slot.hidden = !owner || !data.rebeta_model;
+  if (slot.hidden) return;
+  const panel = node("article","","card rb-panel");
+  const title = node("div","","alpha-title");
+  title.append(icon("bars"),node("h2",data.rebeta_model));
+  panel.append(title,node("p","Сравнение точности по двум группам оценки.","muted"));
+  const rows = data.forecasts.filter(f=>f.rebeta);
+  const rated = rows.filter(f=>f.rebeta!=="missing");
+  if (!rows.length) panel.append(node("p","Ждём первый автоматический прогноз после подключения.","caption"));
+  if (rated.length) {
+    const done = rated.filter(f=>f.signed!=null);
+    const metrics = node("div","","metrics");
+    metrics.append(metric("Оценено",rated.length),metric("Закрыто",done.length),
+                   metric("Открыто",rated.length-done.length));
+    panel.append(metrics);
+    for (const side of ["LONG","SHORT"]) {
+      const group = done.filter(f=>f.side===side);
+      const header = node("div","","row rb-head");
+      header.append(badge(side),node("span","Верно / закрыто","caption"));
+      panel.append(header);
+      for (const [key,label] of [["above","Выше базы"],["other","Остальные"]]) {
+        const part = group.filter(f=>f.rebeta===key);
+        const wins = part.filter(f=>f.signed>0).length;
+        const row = node("div","","comparison");
+        row.append(node("span",label),track(part.length ? wins/part.length : 0),
+                   node("strong",part.length ? wins+" / "+part.length : "—"));
+        panel.append(row);
+      }
+    }
+    panel.append(node("p","База — историческая точность для того же направления.","caption"));
+  }
+  if (rows.length!==rated.length) panel.append(node("p","Без оценки · "+(rows.length-rated.length),"muted"));
+  for (const f of rows.slice(0,5)) {
+    const label = {above:"выше базы",other:"не выше базы",missing:"нет оценки"}[f.rebeta];
+    const btn = node("button","","alpha-link");
+    btn.type = "button";
+    const line = node("span", "№"+f.number+" · "+f.asset+" "+f.side);
+    line.append(node("small",label,"caption"));
+    btn.append(line,node("strong",f.signed==null ? "Активен" : outcome(f),resultClass(f.signed)),icon("next"));
+    btn.addEventListener("click",()=>openSignal(f));
+    panel.append(btn);
+  }
+  slot.append(panel);
+}
+
 function showAlpha(data) {
   const slot = byId("alpha-slot");
   slot.replaceChildren();
@@ -839,7 +911,7 @@ function showAlpha(data) {
   const wins = closed.filter(f => f.alpha.signed > 0).length;
   const title = node("div","","alpha-title");
   title.append(icon("shield"),node("h2","CryptoFuture Alpha"));
-  panel.append(title,node("p","Экспериментальная модель · без комиссий.","muted"));
+  panel.append(title,node("p","Сравнение с основной моделью.","muted"));
   if (rows.length) {
     const metrics = node("div","","metrics");
     metrics.append(metric("Закрыто",closed.length),metric("В плюсе",wins),
@@ -856,12 +928,13 @@ function showAlpha(data) {
     }
     const unfilled = rows.filter(f => f.alpha.state === "unfilled").length;
     if (unfilled) panel.append(node("p","Без результата — "+unfilled,"muted"));
-    const last = rows[0];
+    for (const last of rows.slice(0,5)) {
     const button = node("button",`№${last.number} · ${last.asset} · ${alphaLabel(last.alpha)}`,"alpha-link");
     button.append(icon("next"));
     button.type = "button";
     button.addEventListener("click",()=>openSignal(last));
     panel.append(button);
+    }
   } else {
     panel.append(node("p","Пока нет результатов.","caption"));
   }
@@ -1334,8 +1407,7 @@ async function refresh() {
     data.active_model ||= "CryptoFuture Classic";
     states.data=data;
     showDocuments(data.documents);
-    showManualPreview(data.can_view_history===false ? null : data.manual_preview);
-    showAlpha(data);
+    showTests(data);
     showStats(data);
     showActive(data.forecasts.filter(f=>f.signed==null));
     byId("history-filter").hidden=data.can_view_history===false;
@@ -1538,10 +1610,7 @@ if (app?.initData) {
             <h1 class="sr">Обзор рынка</h1>
             <div id="active-list"></div>
             <p id="analysis" class="caption"></p>
-            <article class="card" id="manual-preview" hidden aria-labelledby="manual-title">
-              <h2 id="manual-title">Тестовый прогноз</h2>
-              <div id="manual-content"></div>
-            </article>
+
           </div>
           <div class="insights">
             <article class="card stats-area">
@@ -1549,7 +1618,7 @@ if (app?.initData) {
               <p id="active-model" class="model-name"></p>
               <div id="live-stats"></div>
             </article>
-            <div id="alpha-slot"></div>
+
           </div>
         </div>
         <div class="overview-right">
@@ -1589,6 +1658,18 @@ if (app?.initData) {
             </article>
           </div>
           <div><h2 class="section-title">Прогнозы</h2><div id="history-list" class="list"></div></div>
+        </div>
+      </section>
+      <section id="tests" class="screen" hidden aria-labelledby="tests-title">
+        <div class="page-title"><h1 id="tests-title">Тесты</h1></div>
+        <p class="muted">Эксперименты идут параллельно с основными прогнозами. Результаты указаны до комиссий.</p>
+        <div class="test-cards">
+          <div id="rebeta-slot" hidden></div>
+          <div id="alpha-slot" hidden></div>
+            <article class="card" id="manual-preview" hidden aria-labelledby="manual-title">
+              <h2 id="manual-title">Ручной прогноз · /force</h2>
+              <div id="manual-content"></div>
+            </article>
         </div>
       </section>
       <section id="profile" class="screen" hidden aria-labelledby="profile-title">
@@ -1657,6 +1738,7 @@ if (app?.initData) {
         <button type="button" data-tab="home" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Главная</button>
         <button type="button" data-tab="signals"><svg class="ico" aria-hidden="true"><use href="#i-pulse"/></svg>Сигналы</button>
         <button type="button" data-tab="history"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>История</button>
+        <button type="button" data-tab="tests" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 18q-2 3 2 3h12q4 0 2-3l-6-9V3M7 14h10"/></svg>Тесты</button>
         <button type="button" data-tab="profile"><svg class="ico" aria-hidden="true"><use href="#i-account"/></svg>Профиль</button>
       </nav>
     </div>
